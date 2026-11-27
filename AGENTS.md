@@ -15,4 +15,8 @@
      `node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/<p>/tsconfig.json`
      Cada paquete lleva `tsconfig.json` con: `strict`, `noUncheckedIndexedAccess`, `target` ES2023, `module`/`moduleResolution` NodeNext, `allowImportingTsExtensions`, `noEmit`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `skipLibCheck`, `types: ["node"]`, `typeRoots: ["C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/@types"]`, `include: ["src", "test"]`.
    - Para APIs externas, guíate por la **documentación oficial en internet** (la lectura web sí está permitida) y cita la URL en un comentario de cabecera del cliente.
-8. Al terminar, resume: qué hiciste, LoC añadidas (`npm run loc`), qué quedó pendiente.
+8. **Dos fases por paquete:**
+   - **Base (agente Haiku):** versión mínima profesional. Diseño, puerto e interfaces completas, errores tipados, un adapter de referencia (memoria y, si aplica, uno real), la suite de contrato `test/contract.ts` y un README con la sección "Trabajo pendiente para el bulk".
+   - **Bulk (Codex / OpenCode):** amplía sobre la base ya integrada. Implementa los adapters y las funciones listados en "Trabajo pendiente para el bulk", sin cambiar el puerto salvo que sea imprescindible (y entonces explícalo). Cada adapter nuevo pasa la suite de contrato existente. Respeta el estilo de la base.
+   - **Conteo honesto:** se reportan siempre LoC de `src` y de `test` por separado.
+9. Al terminar, resume: qué hiciste, LoC añadidas (`npm run loc`), qué quedó pendiente.
