@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/core",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Kernel sin I/O del monorepo: errores con código estable, Result, reloj, duraciones, logger estructurado con redacción, event bus tipado, retry con backoff, cancelación, ULID, semáforo y mutex. Contratos (config, plugins, scheduler, rate limit) como interfaces.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/core/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/core/tsconfig.json"
+  }
+}
