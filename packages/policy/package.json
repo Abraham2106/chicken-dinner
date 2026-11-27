@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/policy",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Capa de gobierno: motor de reglas, presupuestos, guardia de red, aprobaciones humanas, redacción de secretos y auditoría encadenada.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/policy/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/policy/tsconfig.json"
+  }
+}
