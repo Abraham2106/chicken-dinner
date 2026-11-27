@@ -25,4 +25,6 @@ El estado vivo está en Silka: `silka_state`, `silka_decisions`, `silka.plan.sta
 ## Bitácora
 - 2026-11-27: investigación hecha; repo clonado (vacío); arquitectura y reglas escritas; commit base.
 - 2026-11-27: oleada 0 lanzada con 4 agentes Codex gpt-6-luna en worktrees: tk-0aa5c8ea (fase 0 monorepo+core+contratos), tk-c7a7bc31 (sprites-api), tk-bb1a1176 (fly-api), tk-cf8125c4 (docvcs-engine). Sucesor/sub-manager: sesión Codex gpt-6.1-terra 309544d0-072a-4c96-83fb-30e92e93e989 en el workspace principal.
+- 2026-11-27 09:05: esas tareas fallaron: con `isolate: 'worktree'` Silka ignora `model` de LaunchOptions y usa `gpt-6.1-sol` (no disponible). **Pon `agent` y `model` dentro de cada TaskSpec.** `gpt-6.1-terra` también lo rechaza la cuenta. Relanzadas: tk-3abd92ff (fase 0, sesión ea6725ec), tk-b4e65c6e (sprites-api, 102f9484), tk-b880a5b9 (fly-api, 0ecd378e), tk-b5902b9b (docvcs-engine, 7d5ad20b). Las tk-0aa5c8ea, tk-c7a7bc31, tk-bb1a1176, tk-cf8125c4 están muertas: ignorarlas (descartarlas requiere permiso del usuario).
+- Sucesor actual: Codex **gpt-5.6-terra**, sesión 2fa5f551-76c7-40e0-8769-18ce4d0f7875.
 - Siguiente: aprobar oleada 0 (fusionar fase 0 primero), verificar que los paquetes autónomos entran a los workspaces raíz, lanzar oleada 1.
