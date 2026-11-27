@@ -1,0 +1,128 @@
+// API pública de @chicken-dinner/policy: motor de reglas, presupuestos, guardia de red,
+// aprobaciones humanas, redacción de secretos, auditoría encadenada y el gobernador que
+// los compone. Los fakes están en "@chicken-dinner/policy/testing".
+
+export {
+  ACTION_KINDS,
+  EFFECTS,
+  SUBJECT_KEYS,
+  PolicyError,
+  type Action,
+  type ActionKind,
+  type AttributeValue,
+  type Cost,
+  type Decision,
+  type Effect,
+  type MatchedRule,
+  type Outcome,
+  type PolicyErrorCode,
+  type Subject,
+  type SubjectKey,
+} from './types.ts';
+
+export { globMatch, compileGlob, type GlobMatcher, type GlobOptions } from './glob.ts';
+
+export {
+  evaluate,
+  parseAction,
+  parsePolicy,
+  parsePolicyJson,
+  type AttributeMatcher,
+  type CompiledPolicy,
+  type CompiledRule,
+  type MatchDocument,
+  type NumericCondition,
+  type PolicyDocument,
+  type RuleDocument,
+} from './policy.ts';
+
+export {
+  BUDGET_SCOPES,
+  BUDGET_WINDOWS,
+  BudgetError,
+  BudgetManager,
+  addUsage,
+  counterKey,
+  createMemoryCounterStore,
+  emptyUsage,
+  parseBudgetRules,
+  roundUsd,
+  subUsage,
+  toUsage,
+  type BudgetDimension,
+  type BudgetLimit,
+  type BudgetManagerOptions,
+  type BudgetRule,
+  type BudgetScope,
+  type BudgetSnapshot,
+  type BudgetWindow,
+  type Counter,
+  type CounterStore,
+  type Reservation,
+  type ReserveResult,
+  type TransactResult,
+  type Usage,
+} from './budget.ts';
+
+export {
+  classifyIp,
+  createNetworkGuard,
+  formatIp,
+  ipInCidr,
+  parseCidr,
+  parseIPv4,
+  parseIPv6,
+  parseIp,
+  type AddressClass,
+  type Cidr,
+  type IpAddress,
+  type NetworkDenyCode,
+  type NetworkGuard,
+  type NetworkPolicy,
+  type NetworkVerdict,
+  type Resolver,
+} from './network.ts';
+
+export {
+  ApprovalError,
+  ApprovalQueue,
+  awaitApproval,
+  type ApprovalEvent,
+  type ApprovalEventType,
+  type ApprovalListener,
+  type ApprovalRequest,
+  type ApprovalStatus,
+  type CreateApprovalInput,
+} from './approval.ts';
+
+export {
+  findSecrets,
+  maskFor,
+  redactText,
+  redactValue,
+  type SecretKind,
+  type SecretMatch,
+} from './redact.ts';
+
+export {
+  AuditError,
+  AuditLog,
+  GENESIS_HASH,
+  hashBody,
+  stableStringify,
+  verifyChain,
+  type AuditBody,
+  type AuditDraft,
+  type AuditEntry,
+  type AuditSink,
+  type AuditStage,
+  type ChainCheck,
+} from './audit.ts';
+
+export {
+  createGovernor,
+  type DenyStage,
+  type Governor,
+  type GovernorOptions,
+  type Verdict,
+} from './governor.ts';
