@@ -1,5 +1,7 @@
 # chicken-dinner — arquitectura
 
+> **Fuente de verdad del inventario de módulos: [`INFRA-CATALOG.md`](INFRA-CATALOG.md)** (arquitectura hexagonal, ~40 paquetes, orden de oleadas). La tabla de abajo es la primera versión y queda como referencia.
+
 Biblioteca TypeScript, reutilizable en cualquier proyecto, para trabajar con **máquinas Linux en la nube efímeras o persistentes** (Fly.io Sprites, Fly Machines, local) y un **"git para documentos"** que versiona archivos dentro de esas máquinas. Encima, un agente personal que vive en un Sprite y usa connectors (entrada de Fly.io Hacksgiving 2026; ver `CONTEXTO-HACKSGIVING.md`).
 
 ## Meta no negociable
