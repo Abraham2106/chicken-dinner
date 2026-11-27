@@ -23,4 +23,6 @@ El estado vivo está en Silka: `silka_state`, `silka_decisions`, `silka.plan.sta
 5. Recuérdale al usuario las acciones humanas: `fly auth login`, `sprite login`, connectors, demo en redes, formulario.
 
 ## Bitácora
-- 2026-11-27: investigación hecha; repo clonado (vacío); arquitectura y reglas escritas; commit base; fase 0 lanzada.
+- 2026-11-27: investigación hecha; repo clonado (vacío); arquitectura y reglas escritas; commit base.
+- 2026-11-27: oleada 0 lanzada con 4 agentes Codex gpt-6-luna en worktrees: tk-0aa5c8ea (fase 0 monorepo+core+contratos), tk-c7a7bc31 (sprites-api), tk-bb1a1176 (fly-api), tk-cf8125c4 (docvcs-engine). Sucesor/sub-manager: sesión Codex gpt-6.1-terra 309544d0-072a-4c96-83fb-30e92e93e989 en el workspace principal.
+- Siguiente: aprobar oleada 0 (fusionar fase 0 primero), verificar que los paquetes autónomos entran a los workspaces raíz, lanzar oleada 1.

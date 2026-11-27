@@ -19,6 +19,9 @@ Biblioteca TypeScript, reutilizable en cualquier proyecto, para trabajar con **m
 | Paquete | Rol | LoC |
 |---|---|---|
 | `core` | Errores, Result, ids, clock, logger, event bus tipado, retry/backoff, cancelación (AbortSignal), config loader, plugin registry, scheduler/cron, utilidades de streams | 3 000 |
+| `sprites-api` | Cliente de bajo nivel de `api.sprites.dev` (REST + WebSocket), autónomo | 3 500 |
+| `fly-api` | Cliente de bajo nivel de la Machines API, autónomo | 3 000 |
+| `docvcs-engine` | Motor puro del vcs: objetos, stores, refs, Myers diff, diff3 merge, packs, fsck | 4 500 |
 | `machine` | Puerto `MachineProvider` / `Machine`: crear, iniciar, dormir, destruir, `exec` (stream y buffer), archivos (push/pull/ls/stat), services, checkpoints, URLs, políticas de red. **Pool efímero** (leases con TTL, reaper, límites), etiquetas, selección de provider | 3 500 |
 | `adapter-sprites` | Cliente REST + WebSocket de `api.sprites.dev` implementando `machine`: exec, files, services, checkpoints/restore, url auth, network policy, gateway de connectors | 3 500 |
 | `adapter-fly-machines` | Cliente de la Machines API (`api.machines.dev/v1`): apps, machines, volumes, secrets, wait states, implementando `machine` | 2 500 |
@@ -34,8 +37,8 @@ Biblioteca TypeScript, reutilizable en cualquier proyecto, para trabajar con **m
 Total objetivo ≈ 32 000.
 
 ## Oleadas
-- **Fase 0 (secuencial):** scaffold del monorepo, tooling, `scripts/loc.mjs`, paquete `core` completo y las interfaces (puertos) de `machine`, `vcs` y `connectors` como contratos (solo tipos + docs).
-- **Oleada 1 (paralelo):** `machine` (impl. pool), `adapter-sprites`, `adapter-fly-machines`, `adapter-local`, `vcs`, `connectors`.
+- **Oleada 0 (4 agentes en paralelo):** (a) scaffold del monorepo, tooling, `scripts/loc.mjs`, `core` completo y contratos de `machine`, `vcs`, `connectors`; (b) `sprites-api`; (c) `fly-api`; (d) `docvcs-engine`. Los paquetes b–d son autónomos y se integran a los workspaces al fusionar.
+- **Oleada 1 (paralelo):** `machine` (impl. pool), `adapter-sprites` (sobre `sprites-api`), `adapter-fly-machines` (sobre `fly-api`), `adapter-local`, `vcs` (sobre `docvcs-engine` + máquinas), `connectors`.
 - **Oleada 2 (paralelo):** `agent`, `server`, `mcp`, `cli`.
 - **Oleada 3:** integración, ejemplos, despliegue en Sprite con connector, README raíz con evidencia, verificación de LoC ≥ 30 000.
 
