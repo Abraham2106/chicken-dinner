@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/blob",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Puerto BlobStore con adapters memoria, filesystem, S3-compatible (SigV4 propio) y Box.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/blob/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/blob/tsconfig.json"
+  }
+}
