@@ -6,4 +6,10 @@
 4. Todo lo que escribas compila (`npm run typecheck`) y tiene tests que pasan (`npm test`).
 5. No añadas secretos ni tokens. Las credenciales viven en connectors de Sprites.
 6. No hagas push ni cambies remotos; Silka integra tu rama.
-7. Al terminar, resume: qué hiciste, LoC añadidas (`npm run loc`), qué quedó pendiente.
+7. **CERO DEPENDENCIAS (recordatorio obligatorio: la red de la máquina va a ~0.5 Mbps).**
+   - Prohibido `npm install`, `npx`, `pnpm`, `yarn` o descargar paquetes. No agregues `dependencies` ni `devDependencies`.
+   - Solo Node ≥ 24 y sus módulos `node:*` (`node:test`, `node:assert/strict`, `node:http`, `node:crypto`, `node:zlib`, `node:sqlite`, `node:fs/promises`, `fetch`, `WebSocket`...).
+   - TypeScript se ejecuta con el **type stripping nativo de Node**: usa solo sintaxis borrable (nada de `enum`, `namespace`, parameter properties ni decoradores), importa con extensión `.ts` (`import { x } from './x.ts'`) y usa `import type` para los tipos.
+   - Tests con `node --test` (archivos `test/**/*.test.ts`). No hay `tsc` disponible, así que escribe tipos estrictos con cuidado; el typecheck se hará cuando vuelva la red.
+   - Para APIs externas, guíate por la **documentación oficial en internet** (la lectura web sí está permitida) y cita la URL en un comentario de cabecera del cliente.
+8. Al terminar, resume: qué hiciste, LoC añadidas (`npm run loc`), qué quedó pendiente.
