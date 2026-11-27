@@ -10,6 +10,9 @@
    - Prohibido `npm install`, `npx`, `pnpm`, `yarn` o descargar paquetes. No agregues `dependencies` ni `devDependencies`.
    - Solo Node ≥ 24 y sus módulos `node:*` (`node:test`, `node:assert/strict`, `node:http`, `node:crypto`, `node:zlib`, `node:sqlite`, `node:fs/promises`, `fetch`, `WebSocket`...).
    - TypeScript se ejecuta con el **type stripping nativo de Node**: usa solo sintaxis borrable (nada de `enum`, `namespace`, parameter properties ni decoradores), importa con extensión `.ts` (`import { x } from './x.ts'`) y usa `import type` para los tipos.
-   - Tests con `node --test` (archivos `test/**/*.test.ts`). No hay `tsc` disponible, así que escribe tipos estrictos con cuidado; el typecheck se hará cuando vuelva la red.
+   - Tests con `node --test` (archivos `test/**/*.test.ts`).
+   - **Toolchain ya instalado y compartido** (no instales nada): `C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules` tiene `typescript` 5.9.3, `@types/node` 24, `eslint` 9 y `vitest` 2.1.9. Typecheck obligatorio de tu paquete:
+     `node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/<p>/tsconfig.json`
+     Cada paquete lleva `tsconfig.json` con: `strict`, `noUncheckedIndexedAccess`, `target` ES2023, `module`/`moduleResolution` NodeNext, `allowImportingTsExtensions`, `noEmit`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `skipLibCheck`, `types: ["node"]`, `typeRoots: ["C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/@types"]`, `include: ["src", "test"]`.
    - Para APIs externas, guíate por la **documentación oficial en internet** (la lectura web sí está permitida) y cita la URL en un comentario de cabecera del cliente.
 8. Al terminar, resume: qué hiciste, LoC añadidas (`npm run loc`), qué quedó pendiente.
