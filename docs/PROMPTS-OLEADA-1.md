@@ -35,8 +35,8 @@ Alcance: `packages/llm/**`.
 > `ModelRouter`: elegir proveedor por alias de modelo, fallback ordenado ante errores reintentables, presupuesto de tokens por request y conteo acumulado. Errores tipados (`rate_limited`, `context_length`, `auth`, `server`, `invalid_request`) con reintento y backoff respetando `retry-after`.
 > Tests: un servidor HTTP falso con `node:http` por proveedor que reproduce respuestas y streams reales de la documentación; cubre texto, tools, streaming con tool calls partidas, errores y uso de tokens. Fake en memoria del puerto en `src/testing.ts`.
 
-## T3 — `telemetry` + `kv` (hy4-flash-free) · mínimo 1 500 LoC cada uno
-Alcance: `packages/telemetry/**`, `packages/kv/**`.
+## T3 — `telemetry` (hy4-flash-free) · mínimo 2 500 LoC
+Alcance: `packages/telemetry/**`. (`kv` se lo llevó el agente Haiku con un diseño moderno estilo Deno KV.)
 > **telemetry**: contadores, gauges e histogramas con etiquetas; exportador de texto Prometheus; trazas con spans anidados (ids, atributos, eventos, duración) y propagación por `AsyncLocalStorage`; **TokenMeter** (registra tokens por modelo, proveedor, tool y corrida) y **CostLedger** (tabla de precios configurable por modelo en USD por millón de tokens, costo por corrida, totales y reporte en JSON y Markdown).
 > **kv**: puerto `KvStore` (get, set con TTL, delete, has, list por prefijo con paginación, operaciones atómicas `incr` y compare-and-set, transacción por lotes). Adapters: memoria, archivo JSON con escritura atómica (temp + rename) y bloqueo, **`node:sqlite`** (tabla con expiración y limpieza perezosa), y **Upstash Redis REST** (cliente por `fetch` según su documentación). Suite de contrato compartida que los 4 adapters pasan (Upstash contra servidor falso).
 
