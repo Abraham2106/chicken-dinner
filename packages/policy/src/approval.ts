@@ -1,8 +1,9 @@
-// Aprobaciones humanas: cola de solicitudes con TTL, eventos y un resolvedor que pausa una
-// acción hasta que alguien aprueba o rechaza, o hasta el timeout (en cuyo caso la solicitud
+﻿// Aprobaciones humanas: cola de solicitudes con TTL, eventos y un resolvedor que pausa una
+// acciÃ³n hasta que alguien aprueba o rechaza, o hasta el timeout (en cuyo caso la solicitud
 // pasa a "expired"). Una solicitud decidida o vencida no cambia de estado otra vez.
 
 import type { ActionKind, Subject } from './types.ts';
+import { DatabaseSync } from 'node:sqlite';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'expired';
 export type ApprovalEventType = 'created' | 'approved' | 'rejected' | 'expired';
@@ -41,9 +42,10 @@ export class ApprovalError extends Error {
 
 export interface ApprovalQueueOptions {
   now?: () => number;
-  // TTL por omisión de cada solicitud: 5 minutos.
+  // TTL por omisiÃ³n de cada solicitud: 5 minutos.
   ttlMs?: number;
   newId?: () => string;
+  sqlitePath?: string;
 }
 
 export interface CreateApprovalInput {
@@ -63,11 +65,20 @@ export class ApprovalQueue {
   private readonly now: () => number;
   private readonly ttlMs: number;
   private readonly newId: () => string;
+  private readonly db: DatabaseSync | undefined;
 
   constructor(options: ApprovalQueueOptions = {}) {
     this.now = options.now ?? Date.now;
     this.ttlMs = options.ttlMs ?? 5 * 60_000;
     this.newId = options.newId ?? (() => crypto.randomUUID());
+    this.db = options.sqlitePath === undefined ? undefined : new DatabaseSync(options.sqlitePath);
+    if (this.db !== undefined) {
+      this.db.exec('CREATE TABLE IF NOT EXISTS policy_approvals (id TEXT PRIMARY KEY, request TEXT NOT NULL)');
+      for (const row of this.db.prepare('SELECT request FROM policy_approvals').all() as { request: string }[]) {
+        const request = JSON.parse(row.request) as ApprovalRequest;
+        this.items.set(request.id, request);
+      }
+    }
     if (!(this.ttlMs > 0)) throw new ApprovalError('invalid_ttl', 'el TTL debe ser positivo');
   }
 
@@ -88,6 +99,7 @@ export class ApprovalQueue {
       reason: undefined,
     };
     this.items.set(request.id, request);
+    this.persist(request);
     this.emit('created', request);
     return snapshot(request);
   }
@@ -115,14 +127,14 @@ export class ApprovalQueue {
     return this.decide(id, 'rejected', by, reason);
   }
 
-  // Marca como expirada una solicitud pendiente (p. ej. el resolvedor se rindió). Idempotente.
+  // Marca como expirada una solicitud pendiente (p. ej. el resolvedor se rindiÃ³). Idempotente.
   expire(id: string): ApprovalRequest {
     const item = this.require(id);
     if (item.status === 'pending') this.close(item, 'expired', undefined, undefined);
     return snapshot(item);
   }
 
-  // Expira las pendientes cuyo TTL ya pasó; devuelve las que expiraron en esta pasada.
+  // Expira las pendientes cuyo TTL ya pasÃ³; devuelve las que expiraron en esta pasada.
   sweep(): ApprovalRequest[] {
     const expired: ApprovalRequest[] = [];
     for (const item of this.items.values()) {
@@ -140,11 +152,11 @@ export class ApprovalQueue {
 
   private require(id: string): ApprovalRequest {
     const item = this.items.get(id);
-    if (item === undefined) throw new ApprovalError('not_found', `solicitud de aprobación no existe: ${id}`);
+    if (item === undefined) throw new ApprovalError('not_found', `solicitud de aprobaciÃ³n no existe: ${id}`);
     return item;
   }
 
-  // Devuelve true si la solicitud pasó de pendiente a expirada por TTL en esta llamada.
+  // Devuelve true si la solicitud pasÃ³ de pendiente a expirada por TTL en esta llamada.
   private refresh(item: ApprovalRequest): boolean {
     if (item.status !== 'pending' || this.now() < item.expiresAt) return false;
     this.close(item, 'expired', undefined, undefined);
@@ -154,8 +166,8 @@ export class ApprovalQueue {
   private decide(id: string, status: 'approved' | 'rejected', by: string, reason: string | undefined): ApprovalRequest {
     const item = this.require(id);
     this.refresh(item);
-    if (item.status === 'expired') throw new ApprovalError('expired', `la solicitud ${id} ya expiró`);
-    if (item.status !== 'pending') throw new ApprovalError('not_pending', `la solicitud ${id} ya está ${item.status}`);
+    if (item.status === 'expired') throw new ApprovalError('expired', `la solicitud ${id} ya expirÃ³`);
+    if (item.status !== 'pending') throw new ApprovalError('not_pending', `la solicitud ${id} ya estÃ¡ ${item.status}`);
     this.close(item, status, by, reason);
     return snapshot(item);
   }
@@ -170,12 +182,20 @@ export class ApprovalQueue {
     item.decidedAt = this.now();
     item.decidedBy = by;
     item.reason = reason;
+    this.persist(item);
     this.emit(status, item);
   }
 
   private emit(type: ApprovalEventType, item: ApprovalRequest): void {
     const event: ApprovalEvent = { type, request: snapshot(item) };
     for (const listener of [...this.listeners]) listener(event);
+  }
+
+  closeStore(): void { this.db?.close(); }
+
+  private persist(item: ApprovalRequest): void {
+    this.db?.prepare('INSERT INTO policy_approvals(id,request) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET request=excluded.request')
+      .run(item.id, JSON.stringify(item));
   }
 }
 
@@ -184,7 +204,7 @@ export interface AwaitApprovalOptions {
 }
 
 // Pausa hasta que la solicitud salga de "pending". Al vencer el timeout la expira; si la
-// señal se aborta, la cancela como rechazada. Devuelve el estado final.
+// seÃ±al se aborta, la cancela como rechazada. Devuelve el estado final.
 export function awaitApproval(
   queue: ApprovalQueue,
   id: string,
@@ -202,7 +222,7 @@ export function awaitApproval(
       try {
         queue.reject(id, 'sistema', 'cancelada por el solicitante');
       } catch {
-        // Ya estaba decidida: el listener ya resolvió la promesa.
+        // Ya estaba decidida: el listener ya resolviÃ³ la promesa.
       }
     };
     const finish = (request: ApprovalRequest): void => {

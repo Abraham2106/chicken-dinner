@@ -6,6 +6,7 @@
 
 import { compileGlob, type GlobMatcher } from './glob.ts';
 import { PolicyError } from './types.ts';
+import { lookup } from 'node:dns/promises';
 
 export interface IpAddress {
   readonly family: 4 | 6;
@@ -228,14 +229,22 @@ export type NetworkDenyCode =
   | 'resolution_failed';
 
 export type NetworkVerdict =
-  | { allowed: true; url: string; host: string; addresses: string[] }
+  | { allowed: true; url: string; host: string; addresses: string[]; address: string | undefined }
   | { allowed: false; code: NetworkDenyCode; reason: string; url: string };
 
 // Resuelve un host a sus direcciones (texto). Inyectable: en producción usa dns, en tests un mapa.
 export type Resolver = (host: string) => Promise<string[]>;
 
+export function createNodeResolver(): Resolver {
+  return async (host) => {
+    const rows = await lookup(host, { all: true, verbatim: true });
+    return rows.map((row) => row.address);
+  };
+}
+
 export interface NetworkGuard {
   check(url: string): Promise<NetworkVerdict>;
+  checkRedirects(url: string, follow: (url: string) => Promise<string | undefined>, maxRedirects?: number): Promise<NetworkVerdict>;
 }
 
 const DEFAULT_PORTS: Record<string, number> = { https: 443, http: 80, wss: 443, ws: 80 };
@@ -297,7 +306,7 @@ export function createNetworkGuard(policy: NetworkPolicy = {}, resolver?: Resolv
         if (allowMatchers.length > 0 && !matchesAny(allowMatchers, canonical)) {
           return reject('not_allowlisted', `host fuera de la allowlist: ${canonical}`);
         }
-        return { allowed: true, url: parsed.href, host: canonical, addresses: [canonical] };
+        return { allowed: true, url: parsed.href, host: canonical, addresses: [canonical], address: canonical };
       }
 
       if (METADATA_NAMES.has(host)) return reject('metadata_address', `nombre de metadata bloqueado: ${host}`);
@@ -308,7 +317,7 @@ export function createNetworkGuard(policy: NetworkPolicy = {}, resolver?: Resolv
       if (allowMatchers.length > 0 && !matchesAny(allowMatchers, host)) {
         return reject('not_allowlisted', `host fuera de la allowlist: ${host}`);
       }
-      if (resolve === undefined) return { allowed: true, url: parsed.href, host, addresses: [] };
+      if (resolve === undefined) return { allowed: true, url: parsed.href, host, addresses: [], address: undefined };
 
       let answers: string[];
       try {
@@ -327,7 +336,18 @@ export function createNetworkGuard(policy: NetworkPolicy = {}, resolver?: Resolv
         }
         canonical.push(formatIp(ip));
       }
-      return { allowed: true, url: parsed.href, host, addresses: canonical };
+      return { allowed: true, url: parsed.href, host, addresses: canonical, address: canonical[0] };
+    },
+    async checkRedirects(url, follow, maxRedirects = 10): Promise<NetworkVerdict> {
+      let current = url;
+      for (let hop = 0; hop <= maxRedirects; hop++) {
+        const verdict = await this.check(current);
+        if (!verdict.allowed) return verdict;
+        const next = await follow(verdict.url);
+        if (next === undefined) return verdict;
+        current = new URL(next, verdict.url).href;
+      }
+      return { allowed: false, code: 'resolution_failed', reason: 'demasiadas redirecciones', url: current };
     },
   };
 }
