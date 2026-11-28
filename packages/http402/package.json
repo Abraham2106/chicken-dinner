@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/http402",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Cliente de desafíos HTTP 402 (x402 y MPP): parseo tipado, aprobación humana inyectada, reintento con prueba de pago, tope de gasto por sesión y protección contra doble pago ante un 500.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/http402/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/http402/tsconfig.json"
+  }
+}
