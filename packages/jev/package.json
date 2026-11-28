@@ -1,0 +1,17 @@
+{
+  "name": "@chicken-dinner/jev",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Cliente de System One (Jev): Noul, Choice y Score con validación estricta, límites 64k/32k antes de enviar, gateway de Sprites y adaptador Gemini Decisions.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/jev/test/**/*.test.ts\"",
+    "test:package": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/jev/tsconfig.json",
+    "typecheck:package": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p tsconfig.json"
+  }
+}
