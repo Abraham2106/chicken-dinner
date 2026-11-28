@@ -195,5 +195,5 @@ Cada ítem indica el contrato que cumplir y los tests esperados.
 
 ```
 node --test "packages/core/test/**/*.test.ts"
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/core/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/core/tsconfig.json
 ```

@@ -211,7 +211,7 @@ Con ese transporte, `listDatasetItems('ds-1')` devuelve un ítem y cualquier otr
 
 ```sh
 node --test "packages/apify/test/**/*.test.ts"
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/apify/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/apify/tsconfig.json
 ```
 
 ## Supuestos no verificados contra la API real

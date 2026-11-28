@@ -120,7 +120,7 @@ const transport: HttpTransport = async (req) => { /* ... */ return { status: 200
 
 ```sh
 node --test "packages/blob/test/**/*.test.ts"
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/blob/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/blob/tsconfig.json
 ```
 
 La suite de contrato (`test/contract.ts`) la pasan los cuatro adapters. S3 y Box se prueban contra servidores falsos sobre `node:http` que verifican la firma y el protocolo.

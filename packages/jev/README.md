@@ -105,7 +105,7 @@ El adaptador convierte `state` estructurado en un bloque de texto, reescribe `cr
 ## Tests y verificación
 
 ```bash
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/jev/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/jev/tsconfig.json
 node --test "packages/jev/test/**/*.test.ts"
 ```
 

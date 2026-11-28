@@ -84,7 +84,7 @@ Reglas de los cortes: `recordedAt <= asOf` para conocerlo; `endedAt > asOf` para
 ## Verificación
 
 ```bash
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/temporal-facts/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/temporal-facts/tsconfig.json
 node --test packages/temporal-facts/test/
 ```
 

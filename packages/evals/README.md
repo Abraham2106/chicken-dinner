@@ -112,7 +112,7 @@ test/
 ## Gates
 
 ```bat
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/evals/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/evals/tsconfig.json
 node --test packages/evals/test/
 ```
 

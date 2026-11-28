@@ -1,4 +1,4 @@
-﻿# @chicken-dinner/standing-core
+# @chicken-dinner/standing-core
 
 Núcleo determinista de Standing. Es lógica pura en TypeScript; no importa otros paquetes ni realiza I/O de red.
 

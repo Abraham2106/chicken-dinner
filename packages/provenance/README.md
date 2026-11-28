@@ -160,7 +160,7 @@ Desde la raíz del repo:
 
 ```
 node --test packages/provenance/test/
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/provenance/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/provenance/tsconfig.json
 
 `test/package.json` señala `test/index.ts` como `main` para que el runner de Node 24
 acepta la ruta del directorio; los `*.test.ts` siguen siendo la única fuente de pruebas.

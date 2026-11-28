@@ -39,7 +39,7 @@ En local, sin gateway: `auth: { kind: 'token', token: process.env.EXA_KEY ?? '' 
 Cada proveedor tiene su propio servidor falso con `node:http` en `test/*.test.ts`, más `test/gateway.test.ts` para el modo Sprites y `test/transport.test.ts` para el transporte compartido. `test/contract.ts` centraliza las aserciones de error tipado y de no filtrado de credenciales.
 
 ```bash
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/connectors-misc/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/connectors-misc/tsconfig.json
 node --test packages/connectors-misc/test/
 ```
 

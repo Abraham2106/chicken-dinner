@@ -85,7 +85,7 @@ test/
 ## Gates
 
 ```bat
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/route-policy/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/route-policy/tsconfig.json
 node --test packages/route-policy/test/
 ```
 

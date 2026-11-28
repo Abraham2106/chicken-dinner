@@ -140,7 +140,7 @@ Solo `GET` y `HEAD`. Una ruta desconocida responde 404 con un `ProofSiteError` t
 ## Pruebas
 
 ```sh
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/proof-site/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/proof-site/tsconfig.json
 node --test packages/proof-site/test/
 ```
 

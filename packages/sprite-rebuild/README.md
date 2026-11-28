@@ -57,7 +57,7 @@ const report = await probeConnectors(
 ## Verificación
 
 ```sh
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/sprite-rebuild/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/sprite-rebuild/tsconfig.json
 node --test packages/sprite-rebuild/test/
 ```
 

@@ -141,7 +141,7 @@ Códigos: `invalid_record` (datos con esquema inválido), `invalid_option` (opci
 
 ```sh
 node --test "packages/curated-memory/test/**/*.test.ts"
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/curated-memory/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/curated-memory/tsconfig.json
 ```
 
 La suite de contrato se ejecuta contra el storage de memoria y contra el de archivo. Las fuentes HTTP se prueban con servidores falsos levantados con `node:http` en el mismo proceso: no se hace red real ni se contacta a proveedores externos.
