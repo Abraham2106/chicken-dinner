@@ -1,0 +1,1 @@
+{"name":"@chicken-dinner/standing-ports","type":"module","private":true,"exports":"./src/index.ts","scripts":{"test":"node --test \"packages/standing-ports/test/**/*.test.ts\"","typecheck":"node toolchain/node_modules/typescript/bin/tsc -p packages/standing-ports/tsconfig.json"}}

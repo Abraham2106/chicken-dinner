@@ -1,0 +1,21 @@
+import type { LinkPayments } from '../../link-payments/src/index.ts';
+import { validContext } from '../../link-payments/src/testing.ts';
+import type { Origin } from './invite.ts';
+export interface ApprovalInput { readonly counterparty: string; readonly amountUsd: number; readonly description: string }
+export interface PaymentResult { readonly status: 'approved'|'denied'|'pending'; readonly ref: string; readonly origin: Origin }
+export interface AutoPayment { readonly counterparty:string; readonly amountUsd:number; readonly reason:string; readonly origin: 'simulated'; readonly ref: string }
+export interface PaymentsPort { requestApproval(input: ApprovalInput): Promise<PaymentResult>; recordAutoPayment(input: Omit<ApprovalInput,'description'> & {readonly reason:string}): Promise<AutoPayment> }
+export function createMemoryPaymentsPort(decide: (input: ApprovalInput) => PaymentResult['status'] = () => 'pending'): PaymentsPort {
+  let id=0; const ledger: AutoPayment[]=[];
+  return { async requestApproval(input) { return {status:decide(input),ref:`approval-${++id}`,origin:'simulated'}; }, async recordAutoPayment(input) { const entry={...input,ref:`auto-${++id}`,origin:'simulated' as const}; ledger.push(entry); return entry; } };
+}
+export function createLinkPaymentsAdapter(client: LinkPayments): PaymentsPort {
+  let id=0;
+  return {
+    async requestApproval(input) {
+      const request=await client.create({merchant:{name:input.counterparty,url:input.counterparty.startsWith('https://')?input.counterparty:'https://standing.invalid'},amountCents:Math.round(input.amountUsd*100),currency:'usd',context:validContext(input.description),test:true});
+      return {status:request.status==='approved'||request.status==='completed'?'approved':request.status==='declined'?'denied':'pending',ref:request.id,origin:'real'};
+    },
+    async recordAutoPayment(input) { return {...input,ref:`simulated-${++id}`,origin:'simulated'}; },
+  };
+}
