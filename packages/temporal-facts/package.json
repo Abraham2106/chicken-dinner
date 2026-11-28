@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/temporal-facts",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Hechos con fecha y fuente, consultas as-of sin mutar el presente, diff semanal y deprecación sin borrado.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/temporal-facts/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/temporal-facts/tsconfig.json"
+  }
+}
