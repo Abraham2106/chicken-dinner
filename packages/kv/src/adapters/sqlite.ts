@@ -66,6 +66,8 @@ export interface SqliteDriverOptions {
   readonly clock?: () => number;
   // Periodo del barrido de entradas expiradas. 0 lo desactiva. Por omisión 60 s.
   readonly sweepIntervalMs?: number;
+  // Recibe los fallos del barrido periódico. Si se omite, se escriben en stderr.
+  readonly onSweepError?: (error: unknown) => void;
 }
 
 interface Statements {
@@ -107,7 +109,17 @@ export class SqliteDriver implements KvDriver {
     const interval = options.sweepIntervalMs ?? 60_000;
     if (interval > 0) {
       this.timer = setInterval(() => {
-        this.sweep().catch(() => undefined);
+        this.sweep().catch((error: unknown) => {
+          if (options.onSweepError === undefined) {
+            console.error('[kv sqlite] falló el barrido periódico de expiración', error);
+            return;
+          }
+          try {
+            options.onSweepError(error);
+          } catch (callbackError) {
+            console.error('[kv sqlite] falló onSweepError', callbackError);
+          }
+        });
       }, interval);
       this.timer.unref();
     }

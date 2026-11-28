@@ -14,7 +14,10 @@ after(async () => {
 describe('adapter HTTP', () => {
   it('fetch real contra el servidor falso completa el ciclo casa/manos', async () => {
     const clock = createManualClock();
-    const control = await createFakeControlPlaneServer({ clock });
+    const control = await createFakeControlPlaneServer({
+      clock,
+      execHandler: () => ({ exitCode: 0, stdout: '', stderr: '' }),
+    });
     servers.push(control);
     const provider = new HttpMachineProvider(fetchRequester(control.baseUrl));
 
@@ -68,7 +71,10 @@ describe('adapter HTTP', () => {
   });
 
   it('el manejador traduce errores a sobres con código y estado', async () => {
-    const handler = createControlPlaneHandler(new MemoryMachineProvider({ clock: createManualClock() }));
+    const handler = createControlPlaneHandler(new MemoryMachineProvider({
+      clock: createManualClock(),
+      execHandler: () => ({ exitCode: 0, stdout: '', stderr: '' }),
+    }));
     const missing = await handler({ method: 'GET', path: '/v1/machines/no-existe' });
     assert.equal(missing.status, 404);
     assert.deepEqual(JSON.parse(missing.body), {
@@ -84,7 +90,10 @@ describe('adapter HTTP', () => {
   });
 
   it('usa códigos de estado explícitos para crear, ejecutar y destruir', async () => {
-    const handler = createControlPlaneHandler(new MemoryMachineProvider({ clock: createManualClock() }));
+    const handler = createControlPlaneHandler(new MemoryMachineProvider({
+      clock: createManualClock(),
+      execHandler: () => ({ exitCode: 0, stdout: '', stderr: '' }),
+    }));
     const created = await handler({ method: 'POST', path: '/v1/machines', body: JSON.stringify({ name: 'manos-estado', role: 'hands', ttlMs: 5_000 }) });
     assert.equal(created.status, 201);
     const machine = JSON.parse(created.body) as { id: string };

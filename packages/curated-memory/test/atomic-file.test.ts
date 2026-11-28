@@ -1,7 +1,7 @@
 // Contrato y casos específicos del almacenamiento atómico en archivos.
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rename as fsRename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -102,6 +102,47 @@ test('archivo atómico: no quedan archivos .tmp-* tras guardar', async () => {
     assert.deepEqual(names.filter((name) => name.startsWith('.tmp-')), []);
     assert.deepEqual(names.filter((name) => name.startsWith('.bak-')), []);
     assert.deepEqual(await fixture.storage.load(), next);
+  } finally {
+    await fixture.teardown();
+  }
+});
+
+test('archivo atómico: propaga ambos errores si falla reemplazar y restaurar el backup', async () => {
+  const fixture = await makeFixture();
+  const replaceError = new Error('falló el reemplazo');
+  const restoreError = new Error('falló la restauración');
+  let renameCount = 0;
+  try {
+    await fixture.storage.save(VALID_STATE);
+    const storage = createAtomicFileStorage({
+      path: fixture.path,
+      rename: async (source, destination) => {
+        renameCount += 1;
+        if (renameCount === 1) {
+          await fsRename(source, destination);
+        } else if (renameCount === 2) {
+          throw replaceError;
+        } else {
+          throw restoreError;
+        }
+      },
+    });
+
+    await assert.rejects(
+      () => storage.save({ ...VALID_STATE, dailyLog: [{
+        id: 'log-replacement',
+        date: '2026-11-28T00:00:00.000Z',
+        text: 'reemplazo',
+        sources: [{ id: 'src-1', sha1: 'd'.repeat(40) }],
+      }] }),
+      (error: unknown) => {
+        if (!isCuratedMemoryError(error, 'transport')) return false;
+        assert.ok(error.cause instanceof AggregateError);
+        assert.deepEqual(error.cause.errors, [replaceError, restoreError]);
+        return true;
+      },
+    );
+    assert.equal(renameCount, 3);
   } finally {
     await fixture.teardown();
   }

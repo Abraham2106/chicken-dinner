@@ -117,4 +117,23 @@ describe('node:sqlite (específico)', () => {
       return error instanceof KvError && error.code === 'closed';
     });
   });
+
+  it('reporta los fallos del barrido periódico mediante onSweepError', async () => {
+    const expected = new Error('fallo de barrido inyectado');
+    let reportFailure!: (error: unknown) => void;
+    const reported = new Promise<unknown>((resolve) => { reportFailure = resolve; });
+    const driver = new SqliteDriver({
+      sweepIntervalMs: 5,
+      onSweepError: reportFailure,
+    });
+    Object.defineProperty(driver, 'sweep', {
+      value: () => Promise.reject(expected),
+    });
+
+    try {
+      assert.equal(await reported, expected);
+    } finally {
+      await driver.close();
+    }
+  });
 });
