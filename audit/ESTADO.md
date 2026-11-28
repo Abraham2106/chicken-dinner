@@ -8,17 +8,19 @@ Para ver el estado de las tareas: `.silka/tasks-v1/tasks.json` (campo `state`). 
 
 ## Fase actual
 
-- Fases 1 y 2 cerradas.
-- Fase 3 cerrada (rondas R1, R2 y R3 integradas). Desvíos del reparto: hy4 no pudo trabajar (H-012, H-040, H-043), así que ports, demo, limpiezas y docs los hizo luna.
-- Fase 4 en curso: verificación con un sol nuevo desde un clon limpio (tk-0ea4d42c).
+- Fases 1, 2 y 3 cerradas.
+- Fase 4, primera vuelta (audit/fase4/verificacion.md): 22 cerrados, 5 reabiertos, 7 nuevos (H-048 a H-054).
+- Fase 5: fix-A y fix-B integrados.
+- Fase 4, segunda vuelta (audit/fase4/verificacion-2.md): 7 cerrados, H-025 abierto con razón, 4 reabiertos y H-055 nuevo.
+- Fase 5, ronda C en curso: tk-73fee83b (H-035, H-049, H-050, H-053, H-055).
 
 ## Tareas en vuelo
 
 | Tarea Silka | Agente | Qué | Estado |
 |---|---|---|---|
-| tk-0ea4d42c | sol | verificación fase 4 → audit/fase4/verificacion.md | lanzada |
+| tk-73fee83b | luna | fase 5 fix-C | lanzada |
 
-Siguiente: aplicar los veredictos (CERRAR o REABRIR), fase 5 si hay reabiertos, y fase 6 con un sol final nuevo que no lea audit/.
+Siguiente: tercera verificación de fix-C con un sol nuevo, después la fase 6 con un sol final que no lea audit/, y por último INFORME-FINAL y ESTADO.md raíz.
 
 ## Integrado en main
 
