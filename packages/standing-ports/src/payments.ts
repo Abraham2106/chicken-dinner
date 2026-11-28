@@ -12,12 +12,12 @@ export function createMemoryPaymentsPort(decide: (input: ApprovalInput) => Payme
   let id=0; const ledger: AutoPayment[]=[];
   return { async requestApproval(input) { return {status:decide(input),ref:`approval-${++id}`,origin:'simulated'}; }, async recordAutoPayment(input) { const entry={...input,ref:`auto-${++id}`,origin:'simulated' as const}; ledger.push(entry); return entry; } };
 }
-export function createLinkPaymentsAdapter(client: LinkPayments): PaymentsPort {
+export function createLinkPaymentsAdapter(client: LinkPayments, test = true): PaymentsPort {
   let id=0;
   return {
     async requestApproval(input) {
-      const request=await client.create({merchant:{name:input.counterparty,url:input.counterparty.startsWith('https://')?input.counterparty:'https://standing.invalid'},amountCents:Math.round(input.amountUsd*100),currency:'usd',context:paymentContext(input.description),test:true});
-      return {status:request.status==='approved'||request.status==='completed'?'approved':request.status==='declined'?'denied':'pending',ref:request.id,origin:'real'};
+      const request=await client.create({merchant:{name:input.counterparty,url:input.counterparty.startsWith('https://')?input.counterparty:'https://standing.invalid'},amountCents:Math.round(input.amountUsd*100),currency:'usd',context:paymentContext(input.description),test});
+      return {status:request.status==='approved'||request.status==='completed'?'approved':request.status==='declined'?'denied':'pending',ref:request.id,origin:test?'simulated':'real'};
     },
     async recordAutoPayment(input) { return {...input,ref:`simulated-${++id}`,origin:'simulated'}; },
   };

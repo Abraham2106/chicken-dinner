@@ -13,12 +13,14 @@ Puertos mínimos de frontera para Standing. Cada resultado de servicio comunica 
 | Reasoner | Plantilla determinista | Ollama Cloud | `ollama-cloud` | Adaptador recibe cliente/transport; salida tagged |
 | Sleep | Snapshots en memoria | Checkpoint manager + FileStore | `checkpoints` | Adaptador guarda JSON antes del checkpoint |
 
-Los pagos automáticos se registran siempre como `simulated` (ADR-015). Las invitaciones están firmadas, pero son stateful: el doble solo reconoce tokens emitidos por esa instancia. La similitud local es un fallback determinista de palabras, no un embedding semántico. `sanitizeUntrusted` solo produce texto acotado y una marca de sospecha; no ejecuta contenido.
+Los pagos automáticos se registran siempre como `simulated` (ADR-015). El adaptador Link usa tarjetas de prueba por defecto (`test: true`) y devuelve `origin: simulated`; solo con `createLinkPaymentsAdapter(client, false)` solicita una tarjeta no de prueba y devuelve `origin: real`. Las invitaciones están firmadas, pero son stateful: el doble solo reconoce tokens emitidos por esa instancia. La similitud local es un fallback determinista de palabras, no un embedding semántico. `sanitizeUntrusted` solo produce texto acotado y una marca de sospecha; no ejecuta contenido.
 
-El adaptador de Box crea un archivo por línea con nombres sucesivos porque el cliente heredado solo tiene `uploadNewFile`; no afirma crear una versión Box del mismo archivo. `read()` lista la carpeta y descarga los archivos ordenados por nombre, incluyendo archivos nuevos con líneas `REVERTIR ...` o `CORREGIR ...`; la carpeta configurada para el diario debe estar dedicada a Standing. El adaptador de checkpoints guarda el JSON en `FileStore` antes de crear el checkpoint. El acceso a snapshots está disponible en la instancia del adaptador; los IDs no se vuelven a asociar automáticamente después de reiniciar el proceso.
+El adaptador de Jev usa texto de justificación que venga en la respuesta extendida (`rationale`, `reasoning`, `explanation` o `justification`). El contrato actual de Jev solo devuelve score/confidence y elección; cuando no hay justificación textual, el rationale lo dice expresamente: `Jev no devuelve justificación textual; score ...; confidence ...`. El score y la confianza no se presentan como explicación.
+
+El adaptador de Box crea un archivo por línea con nombres sucesivos porque el cliente heredado solo tiene `uploadNewFile`; no afirma crear una versión Box del mismo archivo. `read()` lista la carpeta y descarga los archivos ordenados por nombre, incluyendo archivos nuevos con líneas `REVERTIR ...` o `CORREGIR ...`; la carpeta configurada para el diario debe estar dedicada a Standing. El adaptador de checkpoints guarda el JSON en `FileStore` antes de crear el checkpoint y persiste el índice de IDs a archivos en `/standing/snapshots/index.json`, para que una nueva instancia lo recupere al despertar.
 
 ## Trabajo pendiente para el bulk
 
-- Persistir el índice de Pinecone cuando sea configurable y reconectar snapshots de checkpoints tras reiniciar el proceso.
+- Persistir/configurar el índice de Pinecone.
 - Box: cuando el paquete heredado agregue una operación versionada, migrar de archivos sucesivos a versiones Box auténticas. FR-11 se cubre con archivos nuevos legibles; las versiones Box auténticas siguen pendientes.
 - Añadir persistencia durable para los dobles de journal/sleep si se requiere reinicio de proceso.

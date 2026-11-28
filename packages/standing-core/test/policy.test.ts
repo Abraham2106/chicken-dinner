@@ -17,8 +17,18 @@ test('T-19 exploration is seeded, explores weak links, otherwise takes strongest
   const candidates = [{ agentId: 'strong', W: 0.9 }, { agentId: 'new', W: 0 }, { agentId: 'medium', W: 0.2 }];
   assert.equal(chooseCounterparty(candidates, 0, mulberry32(7))?.agentId, 'strong');
   assert.equal(chooseCounterparty(candidates, 1, mulberry32(7))?.agentId, 'new');
-  const first = Array.from({ length: 40 }, () => chooseCounterparty(candidates, 0.25, mulberry32(99))?.agentId);
-  assert.deepEqual(first, Array.from({ length: 40 }, () => chooseCounterparty(candidates, 0.25, mulberry32(99))?.agentId));
+  const selectMany = (seed: number, rate: number, count: number): string[] => {
+    const rng = mulberry32(seed);
+    return Array.from({ length: count }, () => chooseCounterparty(candidates, rate, rng)!.agentId);
+  };
+  const first = selectMany(99, 0.25, 5000);
+  const replay = selectMany(99, 0.25, 5000);
+  assert.deepEqual(first, replay);
+  const explorationFraction = first.filter((agentId) => agentId !== 'strong').length / first.length;
+  assert.ok(Math.abs(explorationFraction - 0.25) <= 0.04, `exploration fraction was ${explorationFraction}`);
+  assert.ok(first.includes('strong') && first.some((agentId) => agentId !== 'strong'));
+  const noExploration = selectMany(123, 0, 2000);
+  assert.equal(noExploration.filter((agentId) => agentId !== 'strong').length, 0);
 });
 test('consolidation appends decay events and marks weak links pruned without deleting history', () => {
   const store = new BondStore({ ...DEFAULT_PARAMS, lambda: 0.1 }); store.append(({ ...interaction('1'), kind: 'interaction', adopted: 0, outcome: 0 } as import('../src/types.ts').BondEvent));

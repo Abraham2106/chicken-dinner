@@ -1,6 +1,6 @@
 # Standing
 
-Standing es una capa de confianza aprendida para agentes de dueños distintos que corren en Fly.io Sprites. Cada relación acumula su propio límite de gasto, permisos y comprobación de continuidad a partir de su historia.
+Standing está diseñado como una capa de confianza aprendida para agentes de dueños distintos en Fly.io Sprites. Esta versión es un prototipo local sin red; cada relación acumula su propio límite de gasto, permisos y comprobación de continuidad a partir de su historia.
 
 > “Today you approve every payment your agent makes, forever. With Standing you approve the first one. Trust grows with every good interaction, and shrinks the moment something goes wrong.”
 
