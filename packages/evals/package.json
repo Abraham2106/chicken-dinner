@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/evals",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Evaluación primero determinista, juez con rúbrica fija e inmutable, precedencia del código, suite sellada con intervalo de Wilson, etiquetas de falla, controles negativos y detección de todo-omitido como fallo.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/evals/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/evals/tsconfig.json"
+  }
+}
