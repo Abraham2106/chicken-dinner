@@ -1,7 +1,7 @@
 // Errores tipados del módulo http402. Un fallo de una API nunca se convierte
 // en un valor "falso": se lanza con un código estable para poder bifurcar.
 
-export const HTTP402_ERROR_CODES = [
+const ERROR_CODES = [
   'invalid_option',
   'transport',
   'invalid_challenge',
@@ -15,7 +15,14 @@ export const HTTP402_ERROR_CODES = [
   'api_error',
 ] as const;
 
-export type Http402ErrorCode = (typeof HTTP402_ERROR_CODES)[number];
+export type Http402ErrorCode = (typeof ERROR_CODES)[number];
+
+// Catálogo estable: se puede invocar para obtener una copia e iterar
+// directamente (`[...HTTP402_ERROR_CODES]`) sin exponer el array interno.
+export const HTTP402_ERROR_CODES: (() => readonly Http402ErrorCode[]) & Iterable<Http402ErrorCode> = Object.assign(
+  (): readonly Http402ErrorCode[] => [...ERROR_CODES],
+  { [Symbol.iterator]: () => ERROR_CODES[Symbol.iterator]() },
+);
 
 export interface Http402ErrorOptions {
   cause?: unknown;

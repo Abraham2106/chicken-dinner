@@ -106,7 +106,9 @@ export interface FakeRequest {
 export interface FakeResponse {
   readonly status: number;
   readonly body?: string;
-  readonly headers?: Readonly<Record<string, string>>;
+  // Los handlers falsos pueden construir cabeceras con ramas que devuelven
+  // undefined; no se envían al servidor, pero el tipo debe aceptarlas.
+  readonly headers?: Readonly<Record<string, string | undefined>>;
 }
 
 export interface FakeServer {
@@ -132,7 +134,11 @@ export async function startFakeServer(
       requests.push(request);
       try {
         const response = await handler(request);
-        res.writeHead(response.status, response.headers ?? {});
+        const outgoing: Record<string, string> = {};
+        for (const [name, value] of Object.entries(response.headers ?? {})) {
+          if (value !== undefined) outgoing[name] = value;
+        }
+        res.writeHead(response.status, outgoing);
         res.end(response.body ?? '');
       } catch {
         res.writeHead(500, { 'content-type': 'text/plain' });

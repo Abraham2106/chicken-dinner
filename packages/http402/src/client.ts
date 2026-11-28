@@ -123,6 +123,14 @@ export function createPaymentClient(options: PaymentClientOptions): PaymentClien
       });
       const chosen = choose(parsed.requests, options.selectRequest);
 
+      // El tope se comprueba antes de molestar al humano y antes de firmar:
+      // una oferta que no cabe en el presupuesto nunca debe aprobarse.
+      if (!options.budget.canSpend(chosen.currency, chosen.amountMinor)) {
+        throw new Http402Error('budget_exceeded', `tope de gasto por sesión alcanzado para ${chosen.currency}`, {
+          status: 402,
+        });
+      }
+
       const context: ApprovalContext = { resourceUrl: request.url, budget: options.budget.snapshot() };
       await requireApproval(options.approval, chosen, context);
       const proof = await requirePayer(options.payer, chosen);

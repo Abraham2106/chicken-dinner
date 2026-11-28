@@ -23,8 +23,8 @@ export interface MppOffer {
   readonly amount: string;
   readonly currency: string;
   readonly description: string;
-  readonly intent: string;
-  readonly method: string;
+  readonly intent?: string | null;
+  readonly method?: string | null;
 }
 
 export interface MppChallenge {
@@ -101,7 +101,7 @@ export function mppToRequests(challenge: MppChallenge, options: ParseOptions = {
     const payee = challenge.realm ?? host ?? 'fly.io';
     return {
       scheme: 'mpp',
-      schemeName: offer.method,
+      schemeName: offer.method ?? 'stripe',
       amountMinor,
       currency,
       decimals,

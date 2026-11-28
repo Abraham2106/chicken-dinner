@@ -18,8 +18,8 @@ export interface X402Offer {
   readonly network: string;
   readonly asset: string;
   readonly amount: string;
-  readonly payTo: string | null;
-  readonly description: string | null;
+  readonly payTo?: string | null;
+  readonly description?: string | null;
 }
 
 export interface X402Challenge {
@@ -27,7 +27,10 @@ export interface X402Challenge {
   readonly accepts: readonly X402Offer[];
 }
 
-export function decodeX402Challenge(headerValue: string): X402Challenge {
+export function decodeX402Challenge(headerValue: unknown): X402Challenge {
+  if (typeof headerValue !== 'string' || headerValue.trim().length === 0) {
+    throw new Http402Error('invalid_challenge', 'la cabecera PAYMENT-REQUIRED no es texto');
+  }
   return validateX402Challenge(decodeBase64Json(headerValue));
 }
 
@@ -54,7 +57,8 @@ export function x402ToRequests(challenge: X402Challenge, options: ParseOptions =
     const amountMinor = parseMinorAmount(offer.amount);
     const currency = normalizeCurrency(offer.asset);
     const payee = offer.payTo ?? host ?? 'servidor x402';
-    const description = offer.description === null ? '' : ` · ${offer.description}`;
+    const detail = offer.description ?? '';
+    const description = detail.length === 0 ? '' : ` · ${detail}`;
     return {
       scheme: 'x402',
       schemeName: offer.scheme,

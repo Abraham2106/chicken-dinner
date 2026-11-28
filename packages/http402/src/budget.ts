@@ -11,9 +11,15 @@ interface Reservation {
   readonly amountMinor: bigint;
 }
 
-export function createSessionBudget(options: { readonly limits: readonly SpendLimit[] }): SessionBudget {
+// Acepta tanto la forma con options ({ limits }) como la lista directa que
+// usa el contrato reutilizable de test; ambas son la misma configuración.
+export function createSessionBudget(
+  options: readonly SpendLimit[] | { readonly limits: readonly SpendLimit[] },
+): SessionBudget {
+  const configured = 'limits' in options ? options.limits : options;
+  if (!Array.isArray(configured)) throw new Http402Error('invalid_option', 'se exige una lista de límites');
   const limits = new Map<string, bigint>();
-  for (const limit of options.limits) {
+  for (const limit of configured) {
     const currency = normalizeCurrency(limit.currency);
     if (limit.maxMinor < 0n) throw new Http402Error('invalid_option', 'el límite de gasto no puede ser negativo');
     limits.set(currency, limit.maxMinor);
