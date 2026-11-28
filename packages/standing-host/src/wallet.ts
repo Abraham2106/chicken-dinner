@@ -17,8 +17,9 @@ export function createWallet(config: WalletConfig) {
       const W = state?.W ?? 0;
       const decision = decidePayment({ amount: input.amountUsd, W, isFirstPurchase, cap: params.cap });
       const overInvitationCap = input.invitationCapUsd !== undefined && input.amountUsd > input.invitationCapUsd;
-      if (decision.decision === 'auto' && !overInvitationCap) return { decision: 'recorded' as const, ...(await payments.recordAutoPayment({ counterparty: input.counterparty.agentId, amountUsd: input.amountUsd, reason: `dentro del tope aprendido y de invitación; interactionId=${input.interactionId}` })) };
-      const reason = overInvitationCap ? `supera el tope de invitación USD ${input.invitationCapUsd}` : decision.reason;
+      if (overInvitationCap) return { decision: 'rejected' as const, reason: `supera el tope de invitación USD ${input.invitationCapUsd}`, ref: `rejected:${input.interactionId}`, origin: 'simulated' as const };
+      if (decision.decision === 'auto') return { decision: 'recorded' as const, ...(await payments.recordAutoPayment({ counterparty: input.counterparty.agentId, amountUsd: input.amountUsd, reason: `dentro del tope aprendido y de invitación; interactionId=${input.interactionId}` })) };
+      const reason = decision.reason;
       const approval = await payments.requestApproval({ counterparty: input.counterparty.agentId, amountUsd: input.amountUsd, description: `${input.description} (${reason}; interactionId=${input.interactionId})` });
       if (approval.status === 'approved') purchased.set(input.counterparty.agentId, { counterparty: { ...input.counterparty }, interactionId: input.interactionId, amountUsd: input.amountUsd, approvalRef: approval.ref });
       return { decision: 'approval' as const, reason, ...approval };

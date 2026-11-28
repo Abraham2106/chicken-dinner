@@ -6,10 +6,10 @@ Agente anfitrión Standing. Encadena las APIs públicas de `standing-core` y `st
 
 1. **Llega:** verifica invitación, servicio, agente visitante, dueño y vigencia. Un rechazo termina aquí: no crea lazo ni ejecuta el worker.
 2. **Se reconoce:** compara la petición con la historia privada de esa relación. Una marca agrega un evento `continuity-flag` y fuerza el nivel `new` en esta petición. Luego recuerda la petición.
-3. **Elige nivel:** lee `W` del lazo anfitrión → visitante. Para escritura fuera de nivel ofrece el servicio `:read-only`.
-4. **Trabaja:** ejecuta el worker y pasa cada salida por `sanitizeUntrusted`. La salida solo se conserva como dato.
-5. **Piensa:** llama al reasoner con la historia privada y los datos saneados, bajo una instrucción fija.
-6. **Paga:** el anfitrión no procesa pagos. La billetera del visitante decide con su propio lazo visitante → anfitrión.
+3. **Elige nivel:** lee `W` del lazo anfitrión → visitante. `read-only` siempre se impone al worker; una escritura declarada o un servicio configurado como escritura se rechaza antes de invocarlo.
+4. **Paga:** la billetera del visitante decide antes del servicio. Un pago pendiente/denegado o un monto sobre el cap de invitación termina la petición sin servicio, razonamiento, juicio ni aprendizaje.
+5. **Trabaja:** solo después del pago aprobado o registrado, ejecuta el worker y pasa cada salida por `sanitizeUntrusted`. La salida solo se conserva como dato.
+6. **Piensa:** llama al reasoner con la historia privada y los datos saneados. Su texto no decide nivel, permiso, tope, pago ni aprendizaje.
 7. **Evalúa:** el juez devuelve `r`, fallo y justificación; el juicio no puede editar reglas ni permisos.
 8. **Aprende:** agrega al store anfitrión el evento dirigido anfitrión → visitante.
 9. **Anota:** `describeChange` registra cada cambio de nivel o tope con causa, término dominante y etiqueta.
