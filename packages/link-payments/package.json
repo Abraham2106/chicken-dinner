@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/link-payments",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Cliente de Link Agent Payments por el gateway de Sprites: tarjetas de un solo uso con contexto validado, aprobación humana y vencimiento de 12 h.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/link-payments/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/link-payments/tsconfig.json"
+  }
+}
