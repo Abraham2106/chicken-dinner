@@ -1,0 +1,1 @@
+﻿{"compilerOptions":{"strict":true,"noUncheckedIndexedAccess":true,"target":"ES2023","module":"NodeNext","moduleResolution":"NodeNext","allowImportingTsExtensions":true,"noEmit":true,"erasableSyntaxOnly":true,"verbatimModuleSyntax":true,"skipLibCheck":true,"types":["node"],"typeRoots":["../../toolchain/node_modules/@types"],"lib":["ES2023"]},"include":["src","test"]}
