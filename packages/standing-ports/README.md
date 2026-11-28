@@ -15,10 +15,10 @@ Puertos mínimos de frontera para Standing. Cada resultado de servicio comunica 
 
 Los pagos automáticos se registran siempre como `simulated` (ADR-015). Las invitaciones están firmadas, pero son stateful: el doble solo reconoce tokens emitidos por esa instancia. La similitud local es un fallback determinista de palabras, no un embedding semántico. `sanitizeUntrusted` solo produce texto acotado y una marca de sospecha; no ejecuta contenido.
 
-El adaptador de Box crea archivos sucesivos con nombres versionados porque el cliente heredado solo tiene `uploadNewFile`; no afirma crear una versión Box del mismo archivo. Mantiene en memoria el texto recién cargado para lecturas de la instancia; no sincroniza cambios externos. El adaptador de checkpoints guarda el JSON en `FileStore` antes de crear el checkpoint. El acceso a snapshots está disponible en la instancia del adaptador; los IDs no se vuelven a asociar automáticamente después de reiniciar el proceso.
+El adaptador de Box crea un archivo por línea con nombres sucesivos porque el cliente heredado solo tiene `uploadNewFile`; no afirma crear una versión Box del mismo archivo. `read()` lista la carpeta y descarga los archivos ordenados por nombre, incluyendo archivos nuevos con líneas `REVERTIR ...` o `CORREGIR ...`; la carpeta configurada para el diario debe estar dedicada a Standing. El adaptador de checkpoints guarda el JSON en `FileStore` antes de crear el checkpoint. El acceso a snapshots está disponible en la instancia del adaptador; los IDs no se vuelven a asociar automáticamente después de reiniciar el proceso.
 
 ## Trabajo pendiente para el bulk
 
 - Persistir el índice de Pinecone cuando sea configurable y reconectar snapshots de checkpoints tras reiniciar el proceso.
-- Box: cuando el paquete heredado agregue una operación versionada, migrar de archivos sucesivos a versiones Box auténticas.
+- Box: cuando el paquete heredado agregue una operación versionada, migrar de archivos sucesivos a versiones Box auténticas. FR-11 se cubre con archivos nuevos legibles; las versiones Box auténticas siguen pendientes.
 - Añadir persistencia durable para los dobles de journal/sleep si se requiere reinicio de proceso.

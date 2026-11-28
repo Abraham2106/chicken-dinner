@@ -8,7 +8,10 @@ export async function applyCorrections(input: { journal: JournalPort; store: Bon
     let fromId: string; let toId: string; let value: number; let signature: string; let cause: string;
     if (correction.type === 'revert') {
       const bond = input.store.list().find((candidate) => candidate.events.some((event) => event.id === correction.eventId));
-      if (!bond) continue;
+      if (!bond) {
+        await input.journal.append({ at: new Date().toISOString(), text: `Se ignoró la corrección REVERTIR ${correction.eventId}: no existe ningún evento con ese ID; no se inventó dueño`, origin: 'real', cause: 'corrección humana ignorada: evento inexistente', bond: 'inexistente' });
+        continue;
+      }
       const eventIndex = bond.events.findIndex((event) => event.id === correction.eventId);
       const target = new BondStore(input.store.ruleParams);
       for (const event of bond.events.slice(0, eventIndex)) target.append(event);
@@ -21,6 +24,10 @@ export async function applyCorrections(input: { journal: JournalPort; store: Bon
     }
     const fromBond = input.store.get(fromId, toId);
     const toBond = input.store.get(fromId, toId);
+    if (!fromBond && !toBond) {
+      await input.journal.append({ at: new Date().toISOString(), text: `Se ignoró la corrección ${fromId} → ${toId}: el lazo no existe; no se inventó dueño`, origin: 'real', cause: 'corrección humana ignorada: lazo inexistente', bond: `${fromId}->${toId}` });
+      continue;
+    }
     const from: AgentRef = fromBond?.from ?? { agentId: fromId, ownerId: fromId };
     const to: AgentRef = toBond?.to ?? { agentId: toId, ownerId: toId };
     const id = `human-correction:${encodeURIComponent(signature)}`;
@@ -29,7 +36,7 @@ export async function applyCorrections(input: { journal: JournalPort; store: Bon
     const event: BondEvent = { id, at, from, to, fromOwner: from.ownerId, toOwner: to.ownerId, origin: 'real', cause, kind: 'human-correction', value };
     const before = fromBond?.W ?? 0;
     const after = input.store.append(event);
-    await input.journal.append({ at, text: `Corrección humana fijó el lazo ${fromId} → ${toId} en ${value.toFixed(3)} (antes ${before.toFixed(3)}); causa: ${cause} [real]`, origin: 'real', cause, bond: after.key });
+    await input.journal.append({ at, text: `Corrección humana fijó el lazo ${fromId} → ${toId} en ${value.toFixed(3)} (antes ${before.toFixed(3)}); causa: ${cause}`, origin: 'real', cause, bond: after.key });
     applied.push(event);
   }
   return applied;

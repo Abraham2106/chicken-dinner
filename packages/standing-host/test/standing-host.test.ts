@@ -92,6 +92,9 @@ test('T-14 each level and cap change writes a cause and origin label', async () 
   for (let i = 1; i <= 3; i++) await request(h, `change-${i}`, 'weather forecast', 'search', token);
   const lines = await h.journal.read();
   assert.ok(lines.some((line) => line.includes('cambió de new a known') && line.includes('porque') && line.includes('[sembrado]')));
+  const tierLine = lines.find((line) => line.includes('cambió de new a known')) ?? '';
+  assert.equal(tierLine.match(/\[(?:real|sembrado|simulado)\]/g)?.length, 1);
+  assert.ok(lines.some((line) => line.includes('evento change-') && line.includes('juicio Jev r=0.950') && line.includes('justificación: resultado adoptado y correcto')));
   const walletStore = new BondStore(params); const wallet = createWallet({ payerAgent: visitor, params, payments: h.payments, store: walletStore, journal: h.journal });
   await wallet.learn({ id: 'wallet-change', at: '2026-11-28T12:00:05.000Z', counterparty: hostAgent, adopted: 1, outcome: 1, failed: 0, origin: 'seeded', cause: 'judgment succeeded' });
   assert.ok((await h.journal.read()).some((line) => line.includes('tope') && line.includes('causa:') && line.includes('[sembrado]')));
@@ -105,7 +108,24 @@ test('T-15 human correction is recorded once and fixes W', async () => {
   assert.equal((await applyCorrections({ journal: editable, store: h.store })).length, 1);
   assert.equal(h.store.get(hostAgent.agentId, visitor.agentId)!.W, 0.25);
   assert.equal((await applyCorrections({ journal: editable, store: h.store })).length, 0);
-  assert.ok((await h.journal.read()).some((line) => line.includes('Corrección humana') && line.includes('[real]')));
+  const correctionLine = (await h.journal.read()).find((line) => line.includes('Corrección humana')) ?? '';
+  assert.ok(correctionLine.includes('[real]')); assert.equal(correctionLine.match(/\[(?:real|sembrado|simulado)\]/g)?.length, 1);
+});
+
+test('T-15b correction for an unknown loop is ignored with an explanation and no invented owner', async () => {
+  const h = harness();
+  const journal = { ...h.journal, async readCorrections() { return [{ type: 'correct' as const, from: 'unknown-from', to: 'unknown-to', value: '0.4' }]; } };
+  assert.deepEqual(await applyCorrections({ journal, store: h.store }), []);
+  assert.equal(h.store.get('unknown-from', 'unknown-to'), undefined);
+  const line = (await h.journal.read())[0] ?? '';
+  assert.match(line, /Se ignoró la corrección/); assert.match(line, /lazo no existe/); assert.match(line, /no se inventó dueño/);
+});
+
+test('T-15c reverted event absent from the store is ignored with an explanation', async () => {
+  const h = harness();
+  const journal = { ...h.journal, async readCorrections() { return [{ type: 'revert' as const, eventId: 'missing-event' }]; } };
+  assert.deepEqual(await applyCorrections({ journal, store: h.store }), []);
+  assert.match((await h.journal.read())[0] ?? '', /no existe ningún evento con ese ID/);
 });
 
 test('T-16/T-17 night pruning checkpoints and wake diff expose removed bonds', async () => {
@@ -114,7 +134,9 @@ test('T-16/T-17 night pruning checkpoints and wake diff expose removed bonds', a
   const sleep = createMemorySleepPort(() => new Date('2026-11-28T12:00:00.000Z'));
   const journal = createMemoryJournalPort();
   const night = await runNight({ store: h.store, sleep, journal, now: () => new Date('2026-12-28T12:00:00.000Z'), params: { ...params, pruneThreshold: 0.99 } });
-  assert.equal((await sleep.list()).length, 1); assert.ok(night.changes.some((change) => change.pruned)); assert.ok((await journal.read()).some((line) => line.includes('Se podó')));
+  assert.equal((await sleep.list()).length, 1); assert.ok(night.changes.some((change) => change.pruned));
+  const pruneLine = (await journal.read()).find((line) => line.includes('Se podó')) ?? '';
+  assert.ok(pruneLine.includes('[real]')); assert.equal(pruneLine.match(/\[(?:real|sembrado|simulado)\]/g)?.length, 1);
   const diff = await wake({ store: h.store, sleep }); assert.equal(diff.checkpointId, night.checkpoint.id); assert.deepEqual(diff.diff.removed, ['host-agent->visitor-agent']);
   h.store.append({ id: 'after-sleep', at: '2026-12-28T12:00:01.000Z', from: hostAgent, to: visitor, fromOwner: hostAgent.ownerId, toOwner: visitor.ownerId, origin: 'simulated', cause: 'later event', kind: 'interaction', adopted: 1, outcome: 1, failed: 0 });
   const afterWake = await wake({ store: h.store, sleep }); assert.ok(afterWake.diff.changed.length > 0);
