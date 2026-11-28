@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/pinecone",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Índice idempotente, namespaces, embeddings integrados, búsqueda híbrida, rerank y metadatos de procedencia sobre la API de Pinecone, sin dependencias de runtime.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/pinecone/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/pinecone/tsconfig.json"
+  }
+}
