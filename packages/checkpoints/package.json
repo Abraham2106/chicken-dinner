@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/checkpoints",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Checkpoints con comentario (CLI sprite y sprite-env desde adentro), listado, diff unificado propio sin restaurar, restore con confirmación explícita y bitácora con razón. Ejecutor inyectable y modo gateway de Sprites.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/checkpoints/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/checkpoints/tsconfig.json"
+  }
+}
