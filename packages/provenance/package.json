@@ -10,6 +10,6 @@
   },
   "scripts": {
     "test": "node --test packages/provenance/test/",
-    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/provenance/tsconfig.json"
+    "typecheck": "node toolchain/node_modules/typescript/bin/tsc -p packages/provenance/tsconfig.json"
   }
 }

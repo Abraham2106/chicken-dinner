@@ -11,7 +11,7 @@
   "scripts": {
     "test": "node --test \"packages/jev/test/**/*.test.ts\"",
     "test:package": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/jev/tsconfig.json",
-    "typecheck:package": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p tsconfig.json"
+    "typecheck": "node toolchain/node_modules/typescript/bin/tsc -p packages/jev/tsconfig.json",
+    "typecheck:package": "node toolchain/node_modules/typescript/bin/tsc -p tsconfig.json"
   }
 }
