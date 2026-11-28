@@ -8,9 +8,11 @@ export function dominantTerm(terms: RuleTerms): 'refuerzo' | 'castigo' | 'olvido
   if (magnitude.reinforce >= magnitude.punish && magnitude.reinforce >= magnitude.forget) return 'refuerzo';
   return magnitude.punish >= magnitude.forget ? 'castigo' : 'olvido';
 }
-export function describeChange(before: BondState, after: BondState, event: BondEvent, terms: RuleTerms, tierChange?: Change<Tier>, capChange?: CapChange): string {
-  const origin = `[${event.origin}]`; const dominant = dominantTerm(terms);
-  if (capChange) return `El tope de ${after.to.agentId} (dueño ${after.owner}) ${capChange.after >= capChange.before ? 'subió' : 'bajó'} de ${money(capChange.before, capChange.currency ?? 'USD')} a ${money(capChange.after, capChange.currency ?? 'USD')} porque ${event.cause}; ${dominant} [${event.origin}]`;
-  if (tierChange) return `El nivel de ${after.to.agentId} (dueño ${after.owner}) cambió de ${tierChange.before.name} a ${tierChange.after.name} porque ${event.cause}; ${dominant} ${origin}`;
-  return `El lazo de ${before.from.agentId} hacia ${after.to.agentId} (dueño ${after.owner}) ${after.W >= before.W ? 'subió' : 'bajó'} de ${before.W.toFixed(3)} a ${after.W.toFixed(3)} porque ${event.cause}; dominó el término de ${dominant} ${origin}`;
+export function describeChange(before: BondState, after: BondState, event: BondEvent, terms: RuleTerms, tierChange?: Change<Tier>, capChange?: CapChange, judgment?: { r: number; rationale: string }): string {
+  const dominant = dominantTerm(terms);
+  const trace = `evento ${event.id}${judgment === undefined ? '' : `; juicio Jev r=${judgment.r.toFixed(3)}, justificación: ${judgment.rationale}`}`;
+  const origin = `[${event.origin === 'real' ? 'real' : event.origin === 'seeded' ? 'sembrado' : 'simulado'}]`;
+  if (capChange) return `El tope de ${after.to.agentId} (dueño ${after.owner}) ${capChange.after >= capChange.before ? 'subió' : 'bajó'} de ${money(capChange.before, capChange.currency ?? 'USD')} a ${money(capChange.after, capChange.currency ?? 'USD')} porque ${event.cause}; ${dominant}; ${trace} ${origin}`;
+  if (tierChange) return `El nivel de ${after.to.agentId} (dueño ${after.owner}) cambió de ${tierChange.before.name} a ${tierChange.after.name} porque ${event.cause}; ${dominant}; ${trace} ${origin}`;
+  return `El lazo de ${before.from.agentId} hacia ${after.to.agentId} (dueño ${after.owner}) ${after.W >= before.W ? 'subió' : 'bajó'} de ${before.W.toFixed(3)} a ${after.W.toFixed(3)} porque ${event.cause}; dominó el término de ${dominant}; ${trace} ${origin}`;
 }

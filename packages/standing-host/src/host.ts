@@ -68,8 +68,8 @@ export function createHost(config: HostConfig) {
       const capBefore = spendCap(beforeEvent?.W ?? 0, params.cap);
       const capAfter = spendCap(after.W, params.cap);
       const capDelta = Math.abs(capBefore - capAfter) > 1e-9;
-      if (tierDelta) await ports.journal.append({ at: event.at, text: describeChange(beforeEvent ?? baseState(from, to, 0, event.at), after, event, terms, tierDelta), origin: event.origin, cause: event.cause, bond: after.key });
-      if (capDelta) await ports.journal.append({ at: event.at, text: describeChange(beforeEvent ?? baseState(from, to, 0, event.at), after, event, terms, undefined, { before: capBefore, after: capAfter, currency: params.cap.currency }), origin: event.origin, cause: event.cause, bond: after.key });
+      if (tierDelta) await ports.journal.append({ at: event.at, text: describeChange(beforeEvent ?? baseState(from, to, 0, event.at), after, event, terms, tierDelta, undefined, { r: judgment.r, rationale: judgment.rationale }), origin: event.origin, cause: event.cause, bond: after.key });
+      if (capDelta) await ports.journal.append({ at: event.at, text: describeChange(beforeEvent ?? baseState(from, to, 0, event.at), after, event, terms, undefined, { before: capBefore, after: capAfter, currency: params.cap.currency }, { r: judgment.r, rationale: judgment.rationale }), origin: event.origin, cause: event.cause, bond: after.key });
       trace.steps.push({ name: 'Aprende', result: `W ${ (beforeEvent?.W ?? 0).toFixed(3)} → ${after.W.toFixed(3)}`, origin: event.origin, cause: event.cause });
       trace.steps.push({ name: 'Anota', result: tierDelta || capDelta ? `${Number(Boolean(tierDelta)) + Number(capDelta)} cambios registrados` : 'sin cambio de nivel ni tope', origin: event.origin, cause: event.cause });
       trace.steps.push({ name: 'Responde', result: 'traza de la interacción lista', origin: 'simulated', cause: 'transporte simulado; los orígenes de cada operación aparecen en sus pasos' });

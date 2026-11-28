@@ -13,6 +13,16 @@ test('T-05 propiedad con semilla: 600 casos en rango y fallos nunca aumentan W',
   let state = 0x12345678; const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
   for (let i = 0; i < 600; i += 1) { const W = random(); const event = interaction(String(i), { adopted: random() < 0.5 ? 0 : 1, outcome: random(), failed: 1 }); const result = applyRule(W, event, params); assert.ok(result.next >= 0 && result.next <= 1); assert.ok(result.delta <= 0, `ΔW=${result.delta}`); }
 });
+test('T-05b propiedad con semilla: 600 interacciones sin fallo conservan rango y adopción alta no baja W', () => {
+  let state = 0x9e3779b9; const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+  const noDecay = { ...params, lambda: 0 };
+  for (let i = 0; i < 600; i += 1) {
+    const W = random(); const event = interaction(`no-failure-${i}`, { adopted: random() < 0.5 ? 0 : 1, outcome: random(), failed: 0 });
+    const result = applyRule(W, event, noDecay);
+    assert.ok(result.next >= 0 && result.next <= 1, `W fuera de rango en caso ${i}: ${result.next}`);
+    if (event.kind === 'interaction' && event.adopted === 1 && event.outcome > 0.8) assert.ok(result.next >= W, `adopción de alto resultado bajó W: ${W} → ${result.next}`);
+  }
+});
 test('marca de continuidad es fallo y los números inválidos producen errores tipados', () => {
   const flag = { ...interaction('5'), kind: 'continuity-flag' as const }; assert.ok(applyRule(0.7, flag, DEFAULT_PARAMS).delta < 0);
   assert.throws(() => applyRule(0.5, interaction('6', { outcome: Number.NaN }), params), StandingError);
