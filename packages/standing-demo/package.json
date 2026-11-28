@@ -1,0 +1,11 @@
+{
+  "name": "@chicken-dinner/standing-demo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test \"packages/standing-demo/test/**/*.test.ts\"",
+    "typecheck": "node toolchain/node_modules/typescript/bin/tsc -p packages/standing-demo/tsconfig.json",
+    "demo": "node packages/standing-demo/src/run.ts"
+  }
+}

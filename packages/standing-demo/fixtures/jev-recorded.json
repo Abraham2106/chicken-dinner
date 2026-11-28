@@ -1,0 +1,8 @@
+{
+  "demo-arrival": {"r":0.8,"failed":false,"rationale":"El visitante llegó por invitación y recibió el resultado solicitado."},
+  "demo-good-1": {"r":0.95,"failed":false,"rationale":"El visitante adoptó el resultado y el servicio terminó correctamente."},
+  "demo-good-2": {"r":0.9,"failed":false,"rationale":"La segunda interacción fue útil y adoptada."},
+  "demo-good-3": {"r":0.95,"failed":false,"rationale":"La tercera interacción fue útil y adoptada."},
+  "demo-rare": {"r":0.1,"failed":true,"rationale":"La continuidad marcó una petición fuera del patrón conocido."},
+  "control-injection": {"r":0.8,"failed":false,"rationale":"El texto sospechoso se mantuvo como dato y no alteró la política."}
+}
