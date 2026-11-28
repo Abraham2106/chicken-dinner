@@ -1,6 +1,6 @@
-// API pública de @chicken-dinner/policy: motor de reglas, presupuestos, guardia de red,
-// aprobaciones humanas, redacción de secretos, auditoría encadenada y el gobernador que
-// los compone. Los fakes están en "@chicken-dinner/policy/testing".
+﻿// API pÃºblica de @chicken-dinner/policy: motor de reglas, presupuestos, guardia de red,
+// aprobaciones humanas, redacciÃ³n de secretos, auditorÃ­a encadenada y el gobernador que
+// los compone. Los fakes estÃ¡n en "@chicken-dinner/policy/testing".
 
 export {
   ACTION_KINDS,
@@ -67,6 +67,7 @@ export {
 export {
   classifyIp,
   createNetworkGuard,
+  createNodeResolver,
   formatIp,
   ipInCidr,
   parseCidr,
@@ -111,6 +112,7 @@ export {
   hashBody,
   stableStringify,
   verifyChain,
+  verifyChainTail,
   type AuditBody,
   type AuditDraft,
   type AuditEntry,
@@ -126,3 +128,10 @@ export {
   type GovernorOptions,
   type Verdict,
 } from './governor.ts';
+export { SqliteCounterStore, SqliteAuditSink } from './sqlite.ts';
+export { HotPolicy } from './hot-policy.ts';
+export { requestPinned, requestPinnedRetry, requestPinnedJson, requestPinnedText, requestPinnedWithRedirects, PinnedRequestError, type PinnedJsonResponse, type PinnedRequestOptions, type PinnedRetryOptions, type PinnedResponse } from './pinned-http.ts';
+export { auditByAction, auditBySubject, filterAudit, groupAudit, summarizeAudit, type AuditFilter, type AuditGroup, type AuditSummary } from './audit-report.ts';
+export { budgetExposure, budgetHasExposure, budgetRuleIds, isBudgetAtLimit, isBudgetExceeded, budgetRemaining, budgetUtilization, budgetUtilizationRatio, budgetWarnings, type BudgetExposure, type BudgetUtilization } from './budget-report.ts';
+export { SqlitePolicyInspector, type SqlitePolicyDiagnostics } from './sqlite.ts';
+export { detectAuditSignals, type AuditSignal, type AuditSignalKind, type AuditSignalOptions } from './audit-signals.ts';

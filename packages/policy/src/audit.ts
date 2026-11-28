@@ -40,6 +40,9 @@ export interface AuditDraft {
 export interface AuditSink {
   append(entry: AuditEntry): Promise<void>;
   readAll(): Promise<readonly AuditEntry[]>;
+  readPage?(afterSeq: number, limit: number): Promise<AuditEntry[]>;
+  verifyStorage?(): Promise<ChainCheck>;
+  openHead?(): Promise<{ seq: number; hash: string }>;
 }
 
 export type ChainCheck =
@@ -105,6 +108,21 @@ export function verifyChain(entries: readonly AuditEntry[]): ChainCheck {
   return { ok: true, length: entries.length };
 }
 
+export function verifyChainTail(
+  entries: readonly AuditEntry[],
+  head: { seq: number; hash: string },
+): ChainCheck {
+  let previous = head.hash;
+  for (const [offset, entry] of entries.entries()) {
+    const index = head.seq + offset;
+    if (entry.seq !== index + 1) return { ok: false, index, reason: `secuencia esperada ${index + 1}, hallada ${entry.seq}` };
+    if (entry.prevHash !== previous) return { ok: false, index, reason: 'prevHash no coincide con el registro anterior' };
+    if (hashBody(bodyOf(entry)) !== entry.hash) return { ok: false, index, reason: 'el hash no corresponde al contenido del registro' };
+    previous = entry.hash;
+  }
+  return { ok: true, length: head.seq + entries.length };
+}
+
 interface Head {
   seq: number;
   hash: string;
@@ -124,6 +142,10 @@ export class AuditLog {
 
   // Abre el log sobre un sink existente. Si la cadena ya está rota, falla en vez de seguir escribiendo.
   static async open(sink: AuditSink, now: () => number = Date.now): Promise<AuditLog> {
+    if (sink.openHead !== undefined) {
+      const head = await sink.openHead();
+      return new AuditLog(sink, now, head);
+    }
     const entries = await sink.readAll();
     const check = verifyChain(entries);
     if (!check.ok) {
@@ -166,6 +188,32 @@ export class AuditLog {
   }
 
   async verify(): Promise<ChainCheck> {
+    if (this.sink.verifyStorage !== undefined) return this.sink.verifyStorage();
     return verifyChain(await this.entries());
+  }
+
+  async page(afterSeq = 0, limit = 100): Promise<AuditEntry[]> {
+    if (!Number.isSafeInteger(afterSeq) || afterSeq < 0) throw new RangeError('afterSeq debe ser no negativo');
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 10_000) throw new RangeError('limit debe estar entre 1 y 10000');
+    const page = this.sink.readPage === undefined
+      ? (await this.entries()).filter((entry) => entry.seq > afterSeq).slice(0, limit)
+      : await this.sink.readPage(afterSeq, limit);
+    return page.map((entry) => ({ ...entry, subject: { ...entry.subject } }));
+  }
+
+  async *stream(batchSize = 256): AsyncGenerator<AuditEntry, void, void> {
+    if (!Number.isSafeInteger(batchSize) || batchSize < 1 || batchSize > 10_000) {
+      throw new RangeError('batchSize debe estar entre 1 y 10000');
+    }
+    let cursor = 0;
+    while (true) {
+      const batch = await this.page(cursor, batchSize);
+      if (batch.length === 0) return;
+      for (const entry of batch) {
+        yield entry;
+        cursor = entry.seq;
+      }
+      if (batch.length < batchSize) return;
+    }
   }
 }

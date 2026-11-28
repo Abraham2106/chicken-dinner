@@ -48,7 +48,12 @@ export interface TransactResult<T> {
 
 export interface CounterStore {
   transact<T>(keys: readonly string[], fn: (current: readonly Counter[]) => TransactResult<T>): Promise<T>;
+  loadReservations?(): Promise<Reservation[]>;
+  saveReservation?(reservation: Reservation): Promise<void>;
+  deleteReservation?(id: string): Promise<void>;
 }
+
+// SQLite executes each synchronous transaction without yielding to another JS task.
 
 export type BudgetErrorCode = 'invalid_cost' | 'invalid_option' | 'unknown_reservation';
 
@@ -224,6 +229,8 @@ export class BudgetManager {
   private readonly now: () => number;
   private readonly holdTtlMs: number;
   private readonly holds = new Map<string, Reservation>();
+  private hydrated = false;
+  private hydration: Promise<void> | undefined;
 
   constructor(options: BudgetManagerOptions = {}) {
     this.rules = options.rules ?? [];
@@ -235,6 +242,7 @@ export class BudgetManager {
 
   // Reserva el estimado en todos los presupuestos aplicables, o falla sin retener nada.
   async reserve(subject: Subject, cost: Cost = {}): Promise<ReserveResult> {
+    await this.ensureHydrated();
     const requested = toUsage(cost, { calls: 1, tokens: 0, usd: 0 });
     await this.sweep();
     const now = this.now();
@@ -261,31 +269,38 @@ export class BudgetManager {
       expiresAt: now + this.holdTtlMs,
     };
     this.holds.set(reservation.id, reservation);
+    await this.store.saveReservation?.(reservation);
     return { ok: true, reservation };
   }
 
   // Liquida con el costo real (los campos ausentes toman el valor reservado).
   async settle(reservationId: string, actual: Cost = {}): Promise<Usage> {
+    await this.ensureHydrated();
     // Se valida antes de retirar la reserva: un costo inválido no debe perder la retención.
     const hold = this.require(reservationId);
     const committed = toUsage(actual, hold.amount);
     this.holds.delete(reservationId);
     await this.apply(hold, committed);
+    await this.store.deleteReservation?.(reservationId);
     return committed;
   }
 
   // Libera la retención sin cobrar nada.
   async cancel(reservationId: string): Promise<void> {
+    await this.ensureHydrated();
     await this.apply(this.take(reservationId), undefined);
+    await this.store.deleteReservation?.(reservationId);
   }
 
   // Libera las retenciones vencidas por TTL; devuelve cuántas liberó.
   async sweep(): Promise<number> {
+    await this.ensureHydrated();
     const now = this.now();
     const due = [...this.holds.values()].filter((hold) => now >= hold.expiresAt);
     for (const hold of due) {
       this.holds.delete(hold.id);
       await this.apply(hold, undefined);
+      await this.store.deleteReservation?.(hold.id);
     }
     return due.length;
   }
@@ -308,6 +323,17 @@ export class BudgetManager {
       if (key === undefined || counter === undefined) throw new BudgetError('invalid_option', 'inspect: desalineación');
       return { ruleId: rule.id, key, committed: counter.committed, held: counter.held };
     });
+  }
+
+  private async ensureHydrated(): Promise<void> {
+    if (this.hydrated) return;
+    this.hydration ??= (async () => {
+      for (const reservation of await this.store.loadReservations?.() ?? []) {
+        this.holds.set(reservation.id, reservation);
+      }
+      this.hydrated = true;
+    })();
+    try { await this.hydration; } finally { this.hydration = undefined; }
   }
 
   private require(reservationId: string): Reservation {
