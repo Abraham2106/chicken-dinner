@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/decisions",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Patrones de decisión TypeSafe sobre un puerto Decider inyectable: screen Noul, fan-out, Noul compañera, umbrales por riesgo, score compuesto, tablas de verdad, modo sombra, circuit breaker fail-open y cascada verificada.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/decisions/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/decisions/tsconfig.json"
+  }
+}
