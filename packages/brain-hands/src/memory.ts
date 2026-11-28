@@ -103,7 +103,9 @@ export function validateExecRequest(request: ExecRequest): ExecRequest {
   return request;
 }
 
-const defaultExecHandler: ExecHandler = () => ({ exitCode: 0, stdout: '', stderr: '' });
+const defaultExecHandler: ExecHandler = () => {
+  throw new BrainHandsError('provider_failed', 'no hay execHandler configurado');
+};
 
 export class MemoryMachineProvider implements MachineProvider {
   private readonly records = new Map<string, MachineRecord>();

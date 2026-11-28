@@ -52,6 +52,7 @@ export function createMemoryStorage(initial?: StoredState): MemoryStorage {
 
 export interface AtomicFileStorageOptions {
   readonly path: string;
+  readonly rename?: typeof rename;
 }
 
 async function removeQuietly(path: string): Promise<void> {
@@ -92,6 +93,7 @@ async function syncDirectory(dir: string): Promise<void> {
 
 export function createAtomicFileStorage(options: AtomicFileStorageOptions): MemoryStorage {
   const path = options.path;
+  const renameFile = options.rename ?? rename;
   const dir = dirname(path);
   const enqueue = createQueue();
   let directoryReady: Promise<void> | null = null;
@@ -113,20 +115,23 @@ export function createAtomicFileStorage(options: AtomicFileStorageOptions): Memo
       try {
         // En Windows rename no sobrescribe un destino existente: se aparta
         // primero a un nombre único y se elimina después de colocar el nuevo.
-        await rename(path, backup);
+        await renameFile(path, backup);
         hasBackup = true;
       } catch (error: unknown) {
         if (errorCode(error) !== 'ENOENT') throw error;
       }
 
       try {
-        await rename(temp, path);
+        await renameFile(temp, path);
       } catch (error: unknown) {
         if (hasBackup) {
           try {
-            await rename(backup, path);
-          } catch {
-            // Se reporta el error original; el backup queda para recuperación.
+            await renameFile(backup, path);
+          } catch (restoreError) {
+            throw new AggregateError(
+              [error, restoreError],
+              'Falló el reemplazo del archivo y también la restauración del backup',
+            );
           }
         }
         throw error;

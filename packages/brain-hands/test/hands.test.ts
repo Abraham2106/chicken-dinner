@@ -96,7 +96,10 @@ describe('manos desechables', () => {
 
   it('un fallo de teardown se informa, sin ocultar el error del trabajo', async () => {
     const clock = createManualClock();
-    const provider = new RecordingMachineProvider(new MemoryMachineProvider({ clock }));
+    const provider = new RecordingMachineProvider(new MemoryMachineProvider({
+      clock,
+      execHandler: () => ({ exitCode: 0, stdout: '', stderr: '' }),
+    }));
     provider.failNext('destroy');
     const audit = createMemoryAuditSink();
     const runner = new HandsRunner({ provider, clock, audit: audit.sink, idFactory: sequentialIds() });
