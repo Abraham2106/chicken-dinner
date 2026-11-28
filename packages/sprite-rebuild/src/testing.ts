@@ -1,7 +1,7 @@
 // Doubles fieles y sin I/O para los puertos del reconstructor de Sprites.
 // Mismo orden de registro y mismas validaciones que los adapters reales.
 
-import { SpriteRebuildError } from './errors.ts';
+import { validateWritePath } from './executor.ts';
 import type {
   CommandExecutor,
   CommandRequest,
@@ -17,22 +17,6 @@ import type {
   SpriteView,
 } from './types.ts';
 
-const UNSAFE = /[\u0000\r\n]/;
-const WINDOWS_ABSOLUTE = /^[A-Za-z]:[\\/]/;
-
-function normalizePath(path: string): string {
-  if (typeof path !== 'string' || path.length === 0 || UNSAFE.test(path) || path.includes('..')) {
-    throw new SpriteRebuildError('invalid_input', 'path inválido');
-  }
-  if (path.startsWith('/') || path.startsWith('\\') || WINDOWS_ABSOLUTE.test(path)) {
-    throw new SpriteRebuildError('invalid_input', 'path inválido');
-  }
-  const normalized = path.replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\.\//, '').replace(/\/$/, '');
-  if (normalized.length === 0) {
-    throw new SpriteRebuildError('invalid_input', 'path inválido');
-  }
-  return normalized;
-}
 
 export function createFakeExecutor(
   handler?: (req: CommandRequest) => CommandResult | Promise<CommandResult>,
@@ -65,7 +49,7 @@ export function createMemoryFileWriter(): FileWriter & { files: Map<string, stri
   return Object.assign(
     {
       async write(path: string, content: string): Promise<void> {
-        files.set(normalizePath(path), content);
+        files.set(validateWritePath(path), content);
       },
     },
     { files },

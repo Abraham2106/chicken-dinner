@@ -85,6 +85,7 @@ export interface RemoteSourceRef {
   readonly path: string;
   readonly method?: 'GET' | 'POST';
   readonly body?: string;
+  readonly timeoutMs?: number;
 }
 
 export interface RemoteFileSpec {
@@ -109,6 +110,7 @@ export interface HealthSpec {
   readonly expectedStatus?: number;
   readonly attempts?: number;
   readonly intervalMs?: number;
+  readonly timeoutMs?: number;
 }
 
 export interface RebuildPlan {
@@ -149,6 +151,7 @@ export interface ProbePathPolicy {
   readonly forbiddenPath: string;
   readonly method?: HttpMethod;
   readonly body?: string;
+  readonly timeoutMs?: number;
 }
 
 export interface ProbeTarget extends ConnectorRef, ProbePathPolicy {}

@@ -98,9 +98,11 @@ async function runCommand(deps: RebuildDeps, argv: readonly string[], context: s
 async function fetchRemote(deps: RebuildDeps, source: RemoteSourceRef, label: string): Promise<HttpResponse> {
   const endpoint = resolveRemoteEndpoint(source.auth, source.path);
   const method = source.method ?? 'GET';
-  const request: HttpRequest = source.body === undefined
-    ? { method, url: endpoint.url, headers: endpoint.headers }
-    : { method, url: endpoint.url, headers: endpoint.headers, body: source.body };
+  const request: HttpRequest = {
+    method, url: endpoint.url, headers: endpoint.headers,
+    ...(source.body === undefined ? {} : { body: source.body }),
+    ...(source.timeoutMs === undefined ? {} : { timeoutMs: source.timeoutMs }),
+  };
   let response: HttpResponse;
   try {
     response = await deps.transport(request);
@@ -185,9 +187,11 @@ export async function rebuildSprite(plan: RebuildPlan, deps: RebuildDeps): Promi
   for (const spec of indexes) {
     const endpoint = resolveRemoteEndpoint(spec.source.auth, spec.source.path);
     const method = spec.source.method ?? 'GET';
-    const request: HttpRequest = spec.source.body === undefined
-      ? { method, url: endpoint.url, headers: endpoint.headers }
-      : { method, url: endpoint.url, headers: endpoint.headers, body: spec.source.body };
+    const request: HttpRequest = {
+      method, url: endpoint.url, headers: endpoint.headers,
+      ...(spec.source.body === undefined ? {} : { body: spec.source.body }),
+      ...(spec.source.timeoutMs === undefined ? {} : { timeoutMs: spec.source.timeoutMs }),
+    };
     const entries = await readJson(deps.transport, request, validateEntries);
     for (const entry of entries) await writeFile(deps, entry.path, entry.content);
     const manifest = {
@@ -234,7 +238,15 @@ export async function checkHealth(
   const target = joinUrlPath(url, path);
   let lastStatus = 0;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    const response = await transport({ method: 'GET', url: target, headers: {} });
+    let response: HttpResponse;
+    try {
+      response = await transport({
+        method: 'GET', url: target, headers: {},
+        ...(spec.timeoutMs === undefined ? {} : { timeoutMs: spec.timeoutMs }),
+      });
+    } catch (cause) {
+      failAs(cause, 'transport_failed', 'health check');
+    }
     lastStatus = response.status;
     if (response.status === expected) return { status: response.status, attempts: attempt };
     if (attempt < attempts) await sleep(intervalMs);

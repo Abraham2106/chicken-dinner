@@ -29,24 +29,65 @@ function asRecord(value: unknown, label: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-function requireText(value: unknown, label: string): string {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new SpriteRebuildError('api_error', `${label} inválido`);
+// El endpoint /v1/gateway/list no está en el OpenAPI público: devuelve las
+// listas `connections`/`providers` y variantes, con `gateway_base_url` y
+// `connection_id`. Los proveedores solo disponibles (`setup_url`) no tienen
+// conexión y no deben contarse como conectores vivos.
+const LIST_KEYS = ['connections', 'providers', 'available_providers', 'connectors'] as const;
+
+function gatewayRef(value: unknown): { provider: string; connectionId: string } | null {
+  if (typeof value !== 'string' || value.length === 0) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
   }
-  return value;
+  const segments = parsed.pathname.split('/').filter((segment) => segment !== '');
+  const position = segments.indexOf('gateway');
+  const provider = position >= 0 ? segments[position + 1] : undefined;
+  const connectionId = position >= 0 ? segments[position + 2] : undefined;
+  if (provider === undefined || provider === '' || connectionId === undefined || connectionId === '') return null;
+  return { provider, connectionId };
+}
+
+function textField(record: Record<string, unknown>, keys: readonly string[]): string | undefined {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'string' && value.length > 0) return value;
+  }
+  return undefined;
 }
 
 function validateConnectorList(value: unknown): readonly ConnectorRef[] {
-  const list = asRecord(value, 'lista de conectores')['connectors'];
-  if (!Array.isArray(list)) {
-    throw new SpriteRebuildError('api_error', 'lista de conectores inválida');
+  const record = asRecord(value, 'lista de conectores');
+  const keys = LIST_KEYS.filter((key) => Object.hasOwn(record, key));
+  if (keys.length === 0) {
+    throw new SpriteRebuildError('api_error', 'respuesta de /v1/gateway/list sin listas de conectores conocidas');
   }
-  return list.map((item) => {
-    const record = asRecord(item, 'conector');
-    const provider = requireText(record['provider'], 'provider');
-    const rawId = record['id'] ?? record['connection_id'];
-    return { provider, connectionId: requireText(rawId, 'connectionId') };
-  });
+  const out: ConnectorRef[] = [];
+  const seen = new Set<string>();
+  for (const key of keys) {
+    const list = record[key];
+    if (!Array.isArray(list)) {
+      throw new SpriteRebuildError('api_error', `la clave ${key} no es una lista`);
+    }
+    for (const item of list) {
+      const entry = asRecord(item, 'conector');
+      const fromUrl = gatewayRef(entry['gateway_base_url'] ?? entry['gatewayBaseUrl']);
+      const provider = textField(entry, ['provider', 'provider_key', 'name']) ?? fromUrl?.provider;
+      if (provider === undefined) {
+        throw new SpriteRebuildError('api_error', 'conector sin proveedor identificable');
+      }
+      const connectionId = textField(entry, ['connection_id', 'connectionId', 'id']) ?? fromUrl?.connectionId;
+      if (connectionId === undefined) continue;
+      const identity = `${provider}/${connectionId}`;
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      out.push({ provider, connectionId });
+    }
+  }
+  return out;
 }
 
 export async function discoverConnectors(transport: HttpTransport): Promise<readonly ConnectorRef[]> {
@@ -79,9 +120,11 @@ async function runCheck(
       path,
     );
     const method = target.method ?? 'GET';
-    const request: HttpRequest = target.body === undefined
-      ? { method, url: endpoint.url, headers: endpoint.headers }
-      : { method, url: endpoint.url, headers: endpoint.headers, body: target.body };
+    const request: HttpRequest = {
+      method, url: endpoint.url, headers: endpoint.headers,
+      ...(target.body === undefined ? {} : { body: target.body }),
+      ...(target.timeoutMs === undefined ? {} : { timeoutMs: target.timeoutMs }),
+    };
     const response = await transport(request);
     const ok = kind === 'innocuous'
       ? response.status >= 200 && response.status < 300

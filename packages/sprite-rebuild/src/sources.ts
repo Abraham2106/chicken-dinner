@@ -41,6 +41,7 @@ function endpointRequest(source: RemoteSourceRef): HttpRequest {
     method: source.method ?? 'GET',
     url: endpoint.url,
     headers: endpoint.headers,
+    ...(source.timeoutMs === undefined ? {} : { timeoutMs: source.timeoutMs }),
   };
   if (source.body !== undefined) {
     return { ...request, body: source.body };

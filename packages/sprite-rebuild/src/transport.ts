@@ -18,7 +18,7 @@ const SEGMENT = /^[A-Za-z0-9_.-]+$/;
 const UNSAFE_PATH_CHAR = /[\u0000\r\n]/;
 
 function validateSegment(value: string, label: string): void {
-  if (typeof value !== 'string' || !SEGMENT.test(value)) {
+  if (typeof value !== 'string' || !SEGMENT.test(value) || value === '.' || value === '..') {
     throw new SpriteRebuildError('invalid_input', `${label} inválido`);
   }
 }
@@ -70,6 +70,12 @@ export function fetchTransport(fetchImpl: typeof fetch = fetch): HttpTransport {
   return async (request: HttpRequest): Promise<HttpResponse> => {
     const init: RequestInit = { method: request.method, headers: { ...request.headers } };
     if (request.body !== undefined) init.body = request.body;
+    if (request.timeoutMs !== undefined) {
+      if (!Number.isFinite(request.timeoutMs) || request.timeoutMs <= 0) {
+        throw new SpriteRebuildError('invalid_input', 'timeoutMs inválido');
+      }
+      init.signal = AbortSignal.timeout(request.timeoutMs);
+    }
     let response: Response;
     try {
       response = await fetchImpl(request.url, init);
