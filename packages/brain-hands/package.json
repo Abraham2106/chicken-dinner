@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/brain-hands",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Sprite casa durable + Sprite desechable que ejecuta lo que escribe el modelo y se tira: casa persistente, manos con TTL y teardown garantizado.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/brain-hands/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/brain-hands/tsconfig.json"
+  }
+}
