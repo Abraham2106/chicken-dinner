@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/curated-memory",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Memoria curada con log que fluye, promoción deliberada de registros, linaje por sha1, deprecación sin borrado y puertas de entrada y salida.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/curated-memory/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/curated-memory/tsconfig.json"
+  }
+}
