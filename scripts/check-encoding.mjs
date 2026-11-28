@@ -1,24 +1,30 @@
-// Falla si algún archivo de texto indicado (o los de siempre) tiene BOM UTF-8 o mojibake típico de
-// una reescritura con la codificación equivocada (Ã©, Ã³, Ã±, â€”...). Uso: node scripts/check-encoding.mjs [archivo...]
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+// Falla si hay BOM UTF-8 o mojibake típico. Por defecto revisa todos los archivos versionados
+// TypeScript, módulos JS, Markdown y JSON, excepto toolchain/. Uso: node scripts/check-encoding.mjs [archivo...]
+import { execFileSync } from 'node:child_process';
+import { readFileSync, existsSync } from 'node:fs';
 
-const defaults = ['AGENTS.md', 'README.md', 'package.json', 'docs/ARCHITECTURE.md', 'scripts/loc.mjs', 'scripts/run-all.mjs'];
-for (const p of existsSync('packages') ? readdirSync('packages') : []) {
-  for (const f of ['README.md', 'package.json']) defaults.push(join('packages', p, f));
+const extensions = new Set(['.ts', '.mjs', '.md', '.json']);
+let defaults;
+try {
+  defaults = execFileSync('git', ['-c', `safe.directory=${process.cwd().replaceAll('\\', '/')}`, 'ls-files', '-z'], { encoding: 'utf8' })
+    .split('\0')
+    .filter((path) => path && !path.startsWith('toolchain/') && extensions.has(path.slice(path.lastIndexOf('.'))));
+} catch (error) {
+  console.error(`No se pudo obtener la lista de archivos versionados: ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(2);
 }
-const files = (process.argv.length > 2 ? process.argv.slice(2) : defaults).filter((f) => existsSync(f));
-const mojibake = /Ã[\u0080-\u00BF]|â€[\u0080-\u00BF™œ”“˜]|Â[\u00A0-\u00BF]/;
+const files = (process.argv.length > 2 ? process.argv.slice(2) : defaults).filter((path) => existsSync(path));
+const mojibake = /Ãƒ[\u0080-\u00BF]|Ã¢â‚¬[\u0080-\u00BFâ„¢Å“â€â€œËœ]|Ã‚[\u00A0-\u00BF]/;
 let bad = 0;
-for (const f of files) {
-  const buf = readFileSync(f);
+for (const path of files) {
+  const buffer = readFileSync(path);
   const problems = [];
-  if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) problems.push('BOM');
-  const text = buf.toString('utf8');
-  const m = mojibake.exec(text);
-  if (m) problems.push(`mojibake "${text.slice(Math.max(0, m.index - 10), m.index + 10).replace(/\n/g, ' ')}"`);
-  if (f.endsWith('.json')) { try { JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { problems.push(`JSON inválido: ${e.message}`); } }
-  if (problems.length) { bad += 1; console.error(`FALLA ${f}: ${problems.join('; ')}`); }
+  if (buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf) problems.push('BOM');
+  const text = buffer.toString('utf8');
+  const match = mojibake.exec(text);
+  if (match) problems.push(`mojibake "${text.slice(Math.max(0, match.index - 10), match.index + 10).replace(/\n/g, ' ')}"`);
+  if (path.endsWith('.json')) { try { JSON.parse(text.replace(/^\uFEFF/, '')); } catch (error) { problems.push(`JSON inválido: ${error instanceof Error ? error.message : String(error)}`); } }
+  if (problems.length) { bad += 1; console.error(`FALLA ${path}: ${problems.join('; ')}`); }
 }
 console.log(`${files.length - bad}/${files.length} archivos sin BOM ni mojibake`);
 process.exitCode = bad ? 1 : 0;

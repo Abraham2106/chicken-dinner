@@ -1,1 +1,1 @@
-﻿export { replay } from './store.ts';
+export { replay } from './store.ts';

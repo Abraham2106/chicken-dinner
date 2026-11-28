@@ -1,4 +1,4 @@
-﻿import type { BondEvent, BondState, Change, Tier } from './types.ts';
+import type { BondEvent, BondState, Change, Tier } from './types.ts';
 import type { RuleTerms } from './rule.ts';
 export interface CapChange { before: number; after: number; currency?: string }
 function money(value: number, currency: string): string { return new Intl.NumberFormat('es-CR', { style: 'currency', currency }).format(value); }

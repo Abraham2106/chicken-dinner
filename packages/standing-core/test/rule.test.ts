@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyRule, DEFAULT_PARAMS, StandingError } from '../src/index.ts';
 import { interaction } from './fixtures.ts';

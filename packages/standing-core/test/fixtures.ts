@@ -1,4 +1,4 @@
-﻿import type { BondEvent, AgentRef } from '../src/types.ts';
+import type { BondEvent, AgentRef } from '../src/types.ts';
 export const from: AgentRef = { agentId: 'agent-A', ownerId: 'alice' };
 export const to: AgentRef = { agentId: 'agent-B', ownerId: 'bob' };
 export function interaction(id: string, overrides: Record<string, unknown> = {}): BondEvent {
