@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/scorer",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Calificador de corridas de agentes: criterios en markdown, verificación de afirmaciones contra comandos ejecutados, historial de fallos y propuestas de cambio de instrucciones pendientes de aprobación humana.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/scorer/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/scorer/tsconfig.json"
+  }
+}
