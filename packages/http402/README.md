@@ -1,0 +1,1 @@
+> **Fuera de Standing:** Standing no usa x402 ni pagos cripto (ADR-006, U-04). El paquete se conserva como biblioteca heredada; no forma parte del recorrido del producto.
