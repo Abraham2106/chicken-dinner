@@ -33,8 +33,9 @@ La especificación combina la ecuación que permite refuerzo con `c=1` y `φ=1` 
 
 ## Conteo y pendientes
 
-El comando dedicado del monorepo para LoC no está disponible en este checkout. Conteo bruto (líneas no vacías) del paquete: src 198 líneas, 	est 84 líneas; estos números incluyen líneas de código y tipos, no cuentan README/config. No se añadió dependencia.
+Conteo bruto del paquete (líneas no vacías): src = 198, test = 84. El total incluye líneas de código y tipos, no README ni configuración. No se añadió dependencia.
 
 Pendiente: calibrar PA-03; conectar el core con persistencia, entrada/invitaciones, Box, continuidad y pago en paquetes de integración; ejecutar integración end-to-end y resolver el resto de H-005.
+
 
 
