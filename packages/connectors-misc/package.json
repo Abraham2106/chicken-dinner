@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/connectors-misc",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Clientes finos y tipados para Exa, Tavily, Firecrawl, AgentMail, Resend, Slack y GitHub issues, con transporte inyectable y modo gateway de Sprites.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/connectors-misc/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/connectors-misc/tsconfig.json"
+  }
+}
