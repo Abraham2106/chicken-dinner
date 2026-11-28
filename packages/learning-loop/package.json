@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/learning-loop",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Ciclo de aprendizaje con evocación obligatoria antes de revelar, andamiaje que se retira por desempeño y medición explícita de la brecha entre creer que se sabe y realmente recordar.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/learning-loop/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/learning-loop/tsconfig.json"
+  }
+}
