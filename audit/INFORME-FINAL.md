@@ -26,7 +26,7 @@ No se llamó a Fly, Sprites, Box, Pinecone, Ollama, Jev, Apify ni Link. Ninguna 
 |---|---|
 | `node scripts/run-all.mjs typecheck` | 32/32 paquetes ok |
 | `node scripts/run-all.mjs test` | 32/32 suites ok. 2179 tests: 2178 pasan, 0 fallan, 1 skip preexistente en curated-memory (H-008), 0 todo |
-| `node packages/standing-demo/src/run.ts` | exit 0; 5 pasos y 6 controles en ✓, ninguno en ✗ |
+| `node packages/standing-demo/src/run.ts` | exit 0; los 5 pasos del UC-01 dan lo esperado. Los 6 **controles negativos fallan como se espera**: cada uno es un intento indebido (agente raro, contraparte nueva, monto sobre el techo, invitación vencida, invitación de otro servicio, instrucción inyectada) y en `proof.json` todos tienen esperado "bloqueado/pide aprobación" y un observado que lo confirma. El ✓ de la consola significa "el intento falló como debía". Si un intento no fallara, su fila sale en rojo y `run.ts` termina con exit 1 (lo comprueba `standing-demo/test/run.test.ts`) |
 | `node scripts/check-encoding.mjs` | 752/752 archivos sin BOM ni mojibake; su propio test 1/1 |
 
 **Hallazgos:** 64 registrados, 42 cerrados con evidencia de un verificador independiente y 22 abiertos, todos con su razón escrita (§6). Cuatro de los abiertos son de severidad alta: H-025, H-030, H-043 y H-049.
