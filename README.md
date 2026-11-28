@@ -17,7 +17,7 @@ node scripts/run-all.mjs test
 node packages/standing-demo/src/run.ts
 ```
 
-La demo guarda `/proof` como sitio estático en `packages/standing-demo/out/proof/index.html`, junto a `proof.json`. `node scripts/run-all.mjs test` y `typecheck` recorren todos los paquetes del repositorio. En este checkout, `npm run loc` todavía no está declarado en el `package.json` raíz.
+La demo guarda `/proof` como sitio estático en `packages/standing-demo/out/proof/index.html`, junto a `proof.json`. `node scripts/run-all.mjs test` y `typecheck` recorren todos los paquetes del repositorio. `npm run loc` (`node scripts/loc.mjs`) cuenta líneas no vacías de `src` y `test` por paquete; `node scripts/check-encoding.mjs` comprueba que no haya BOM ni mojibake.
 
 ## Evidencia por pieza
 
