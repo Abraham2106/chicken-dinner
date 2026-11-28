@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/handoff",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Formato de relevo entre agentes: esquema validado, brief mínimo, verificación determinista, diff y store en archivos con gateway de Sprites.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/handoff/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/handoff/tsconfig.json"
+  }
+}
