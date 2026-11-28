@@ -35,6 +35,15 @@ export interface RemoteEndpoint {
 const SEGMENT = /^[A-Za-z0-9_.-]+$/;
 const JSON_HEADERS = { 'content-type': 'application/json' } as const;
 
+// El path por defecto (`api/alpha/decisions`) es relativo y tiene varias
+// segmentos; `/v1` también es válido. Sólo se rechazan los segmentos de
+// traversals y los caracteres que no pueden ir en una ruta de API.
+function validApiPath(path: string): boolean {
+  const relative = path.startsWith('/') ? path.slice(1) : path;
+  if (relative.length === 0) return true;
+  return relative.split('/').every((segment) => segment !== '.' && segment !== '..' && SEGMENT.test(segment));
+}
+
 export function fetchTransport(fetchImpl: typeof fetch = fetch): HttpTransport {
   return async (request: HttpRequest): Promise<HttpResponse> => {
     let response: Response;
@@ -62,7 +71,7 @@ export function resolveEndpoint(auth: RemoteAuth, path: string = DECISIONS_PATH)
     };
   }
   if (auth.token.length === 0) throw new DecisionError('invalid_option', 'el token no puede estar vacío');
-  if (!/^\/[\w.-]*$/.test(path)) throw new DecisionError('invalid_option', 'ruta inválida');
+  if (!validApiPath(path)) throw new DecisionError('invalid_option', 'ruta inválida');
   let base: string;
   try {
     base = new URL(auth.baseUrl).href.replace(/\/+$/, '');

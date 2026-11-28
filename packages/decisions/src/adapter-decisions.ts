@@ -7,9 +7,9 @@
 // https://openrouter.ai/docs/cookbook/building-agents/gate-tool-calls-with-jev.md
 // https://docs.typesafe.ai/patterns/companion-noul.md
 
-import { DecisionError } from './errors.ts';
+import { DecisionError, isDecisionError } from './errors.ts';
 import { fetchTransport, resolveEndpoint } from './transport.ts';
-import type { HttpTransport, RemoteAuth } from './transport.ts';
+import type { HttpResponse, HttpTransport, RemoteAuth } from './transport.ts';
 import type {
   Answer,
   AnswerMap,
@@ -115,7 +115,15 @@ export function createDecisionsDecider(options: DecisionsClientOptions): Decider
         questions[key] = wireQuestion(question);
       }
       const body = JSON.stringify({ model, state: request.state, questions });
-      const response = await transport({ method: 'POST', url: endpoint.url, headers: endpoint.headers, body });
+      let response: HttpResponse;
+      try {
+        response = await transport({ method: 'POST', url: endpoint.url, headers: endpoint.headers, body });
+      } catch (error) {
+        // Una caída del transporte nunca es un juicio "no": se propaga como
+        // error tipado sin copiar el mensaje (puede contener la credencial).
+        if (isDecisionError(error)) throw error;
+        throw new DecisionError('transport', 'fallo de transporte al llamar a Decisions', { cause: error });
+      }
       if (response.status < 200 || response.status >= 300) {
         throw new DecisionError('http', `Decisions ${response.status}`, { status: response.status });
       }

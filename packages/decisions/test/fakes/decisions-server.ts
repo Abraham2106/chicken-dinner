@@ -44,9 +44,12 @@ export async function startFakeDecisionsServer(handler: DecisionsHandler): Promi
       body += chunk;
     });
     req.on('end', () => {
+      // IncomingMessage.url viene en forma origin (`/api/alpha/decisions`);
+      // el contrato quiere comprobar la URL completa que recibió el servidor.
+      const host = req.headers['host'] ?? `127.0.0.1:${req.socket.localPort}`;
       const request: CapturedRequest = {
         method: req.method ?? '',
-        url: req.url ?? '',
+        url: `http://${host}${req.url ?? ''}`,
         headers: { ...req.headers },
         body,
       };

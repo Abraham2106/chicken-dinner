@@ -204,7 +204,7 @@ El adapter HTTP está escrito contra la documentación, pero no se ha contrastad
 - **Endpoint alpha y modelo.** La ruta `api/alpha/decisions` y el modelo por omisión `typesafe/jev-1.13` (`DEFAULT_JEV_MODEL`) pueden cambiar: no hay contrato de estabilidad verificado.
 - **Semántica de `refusal`.** Se traduce a `unknown` con el motivo fijo «el proveedor rechazó la pregunta». No se ha verificado si existen otros tipos de rechazo ni qué campos de motivo devuelve.
 - **Gateway de Sprites.** La ruta `https://api.sprites.dev/v1/gateway/<provider>/<connection_id>/<path>` y el proveedor concreto para OpenRouter/Typesafe no se han probado en vivo; que `api/alpha/decisions` sea aceptado como `<path>` es una suposición.
-- **Modo token.** `resolveEndpoint` valida la ruta con `/^\/[\w.-]*$/`, que no admite el `DECISIONS_PATH` por omisión (`api/alpha/decisions`); hasta contrastarlo, usa gateway.
+- **Modo token.** `resolveEndpoint` acepta rutas relativas de varios segmentos (como el `DECISIONS_PATH` por omisión, `api/alpha/decisions`) y `../` se rechaza. La forma exacta de la ruta en el endpoint real sigue sin contrastarse en vivo.
 
 URLs oficiales consultadas:
 
@@ -224,4 +224,4 @@ node --test "packages/decisions/test/**/*.test.ts"
 node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/decisions/tsconfig.json
 ```
 
-`--test` no acepta directorios en Node 24: se usa el patrón glob. Los fakes de `@chicken-dinner/decisions/testing` cubren los patrones sin red; el adapter HTTP se prueba inyectando un `HttpTransport`.
+`test/package.json` señala a `test/index.ts` como entrada del directorio para que `node --test packages/decisions/test/` funcione en Node 24; ese archivo sólo importa las dos suites (`core.test.ts` y `transport.test.ts`), sin duplicarlas ni saltarlas. Los fakes de `@chicken-dinner/decisions/testing` cubren los patrones sin red; el adapter HTTP se prueba inyectando un `HttpTransport`.

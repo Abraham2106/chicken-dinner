@@ -13,29 +13,32 @@ export interface Trace {
 
 export class TraceBuilder {
   private readonly items: TraceEntry[] = [];
+  private snapshot: Trace | null = null;
+
+  private add(entry: TraceEntry): this {
+    this.items.push(entry);
+    this.snapshot = null;
+    return this;
+  }
 
   code(label: string, detail?: string): this {
-    this.items.push({ kind: 'code', label, detail });
-    return this;
+    return this.add({ kind: 'code', label, detail });
   }
 
   judgment(question: string, value: number, detail: string): this {
-    this.items.push({ kind: 'judgment', question, value, detail });
-    return this;
+    return this.add({ kind: 'judgment', question, value, detail });
   }
 
   human(label: string, reason: string): this {
-    this.items.push({ kind: 'human', label, reason });
-    return this;
+    return this.add({ kind: 'human', label, reason });
   }
 
   unavailable(question: string, status: 'unknown' | 'skipped', reason: string): this {
-    this.items.push({ kind: 'unavailable', question, status, reason });
-    return this;
+    return this.add({ kind: 'unavailable', question, status, reason });
   }
 
   merge(trace: Trace): this {
-    this.items.push(...trace.entries);
+    for (const entry of trace.entries) this.add(entry);
     return this;
   }
 
@@ -43,8 +46,11 @@ export class TraceBuilder {
     return this.items.length;
   }
 
+  // Una instantánea estable mientras no haya cambios: una traza inyectada y
+  // devuelta por un patrón es la misma que ve quien inyectó el builder.
   build(): Trace {
-    return { entries: [...this.items] };
+    if (this.snapshot === null) this.snapshot = { entries: [...this.items] };
+    return this.snapshot;
   }
 }
 
