@@ -88,7 +88,7 @@ Un error de red, de la API o de parseo **siempre lanza** `LinkPaymentsError` con
 ## Pruebas y compuertas
 
 ```sh
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/link-payments/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/link-payments/tsconfig.json
 node --test packages/link-payments/test/
 node --test "packages/link-payments/test/**/*.test.ts"
 ```

@@ -140,7 +140,7 @@ const script = scriptedTransport([
 ## Verificación
 
 ```bash
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/sprites-gateway/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/sprites-gateway/tsconfig.json
 node --test "packages/sprites-gateway/test/**/*.test.ts"
 ```
 

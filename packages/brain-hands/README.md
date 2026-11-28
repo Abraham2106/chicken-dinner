@@ -83,7 +83,7 @@ test/
 ## Pruebas
 
 ```
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/brain-hands/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/brain-hands/tsconfig.json
 node --test packages/brain-hands/test/
 ```
 

@@ -221,7 +221,7 @@ URLs oficiales consultadas:
 
 ```sh
 node --test "packages/decisions/test/**/*.test.ts"
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/decisions/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/decisions/tsconfig.json
 ```
 
 `test/package.json` señala a `test/index.ts` como entrada del directorio para que `node --test packages/decisions/test/` funcione en Node 24; ese archivo sólo importa las dos suites (`core.test.ts` y `transport.test.ts`), sin duplicarlas ni saltarlas. Los fakes de `@chicken-dinner/decisions/testing` cubren los patrones sin red; el adapter HTTP se prueba inyectando un `HttpTransport`.

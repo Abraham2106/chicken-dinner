@@ -97,7 +97,7 @@ Node 24 interpreta un argumento de directorio de `node --test` como la ruta de u
 ## Pruebas
 
 ```
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/checkpoints/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/checkpoints/tsconfig.json
 node --test packages/checkpoints/test/
 node --test "packages/checkpoints/test/**/*.test.ts"
 ```

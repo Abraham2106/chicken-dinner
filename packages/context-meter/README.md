@@ -81,7 +81,7 @@ console.log(meter.toMarkdown({ prices: precios }));
 
 ```sh
 node --test packages/context-meter/test/
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/context-meter/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/context-meter/tsconfig.json
 ```
 
 La suite de contrato (`test/contract.ts`) se ejecuta contra `createContextMeter` y verifica acumulación, filtros, caché medida/no medida, alerta del 40 %, costo inyectado, determinismo de reportes y reinicio. Los relojes, sondas y alertas son fakes deterministas: no se hace red ni se contacta a proveedores. `test/package.json` da el `main` que Node 24 necesita para `node --test <directorio>`; los `*.test.ts` siguen siendo la única fuente de pruebas.

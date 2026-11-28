@@ -151,7 +151,7 @@ await fake.close();
 
 ```sh
 node --test packages/pinecone/test/
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/pinecone/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/pinecone/tsconfig.json
 ```
 
 `test/contract.ts` define la suite de contrato; se ejecuta igual contra el modo directo y contra el gateway. `test/package.json` + `test/index.ts` son la entrada del directorio en Node 24; no duplican ninguna aserción.

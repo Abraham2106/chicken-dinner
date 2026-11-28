@@ -1,1 +1,1 @@
-﻿{"name":"@chicken-dinner/standing-core","type":"module","private":true,"exports":"./src/index.ts","scripts":{"test":"node --test \"packages/standing-core/test/**/*.test.ts\"","typecheck":"node toolchain/node_modules/typescript/bin/tsc -p packages/standing-core/tsconfig.json"}}
+{"name":"@chicken-dinner/standing-core","type":"module","private":true,"exports":"./src/index.ts","scripts":{"test":"node --test \"packages/standing-core/test/**/*.test.ts\"","typecheck":"node toolchain/node_modules/typescript/bin/tsc -p packages/standing-core/tsconfig.json"}}

@@ -133,7 +133,7 @@ No hay dependencias de otros paquetes del monorepo. En modo gateway las rutas qu
 ## Pruebas
 
 ```
-node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/box/tsconfig.json
+node toolchain/node_modules/typescript/bin/tsc -p packages/box/tsconfig.json
 node --test "packages/box/test/**/*.test.ts"
 ```
 
