@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/sprite-runtime",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Runtime para correr dentro de un Sprite: services con sprite-env (http-port 8080), Tasks API con heartbeat sobre /.sprite/api.sock, detección de sueño/despertar (reloj vs monotónico y boot_id) y pasos idempotentes retomables.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/sprite-runtime/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/sprite-runtime/tsconfig.json"
+  }
+}
