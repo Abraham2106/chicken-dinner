@@ -13,6 +13,9 @@ export const PROVENANCE_ERROR_CODES = [
   'invalid_context',
   'invalid_conflict',
   'invalid_option',
+  'invalid_chain',
+  'permission_denied',
+  'storage',
   'transport',
   'remote',
 ] as const;

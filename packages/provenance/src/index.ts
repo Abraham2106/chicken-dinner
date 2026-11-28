@@ -27,10 +27,13 @@ export type {
 } from './types.ts';
 
 export {
+  assertStrictCardShape,
   assertValidProvenanceCard,
   assertValidSha1,
+  hasStrictCardShape,
   isProvenanceCard,
   parseCardJson,
+  parseCardJsonStrict,
   renderCardJson,
   renderCardText,
 } from './card.ts';
@@ -44,3 +47,41 @@ export { SPRITES_GATEWAY_BASE, fetchTransport, resolveEndpoint, requireOk } from
 export type { HttpRequest, HttpResponse, HttpTransport, RemoteAuth, RemoteEndpoint } from './transport.ts';
 
 export { sha1Hex, encodeSourcePath, fetchSourceDigest, assertCardMatchesDigest } from './digest.ts';
+
+export {
+  appendCardChain,
+  assertValidChain,
+  chainFromCards,
+  chainHashes,
+  chainHead,
+  hashChainEntry,
+  makeChainEntry,
+  parseChainNdjson,
+  renderChainNdjson,
+  renderChainText,
+  verifyChain,
+} from './chain.ts';
+export type { ChainAudit, ChainEntry } from './chain.ts';
+
+export {
+  authorizeCard,
+  filterByPermission,
+  filterFreshClaims,
+  isFreshAt,
+  permissionMatches,
+  renderCardSummaryText,
+  renderClaimSummaryText,
+  summarizeCards,
+  summarizeClaims,
+} from './query.ts';
+export type { CardSummary, ClaimSummary, FreshnessQuery } from './query.ts';
+
+export { createFileCardStore, createMemoryCardStore } from './store.ts';
+export type { CardStore, FileCardStore } from './store.ts';
+
+export { renderVerificationText, verifyCardRemote, verifyCardsRemote } from './verify.ts';
+export type {
+  BatchVerificationOptions,
+  CardVerification,
+  RemoteVerificationOptions,
+} from './verify.ts';

@@ -155,3 +155,40 @@ export function parseCardJson(text: string): ProvenanceCard {
   }
   return parsed as ProvenanceCard;
 }
+
+const CARD_KEYS: readonly string[] = ['source', 'toolRun', 'sprite', 'observedAt'];
+const SOURCE_KEYS: readonly string[] = ['id', 'sha1', 'location'];
+const TOOL_RUN_KEYS: readonly string[] = ['runId', 'tool', 'model', 'provider'];
+const SPRITE_KEYS: readonly string[] = ['sprite', 'permission'];
+
+function hasExactKeys(value: unknown, keys: readonly string[]): boolean {
+  if (!isObject(value)) return false;
+  const actual = Object.keys(value).sort();
+  const expected = [...keys].sort();
+  return actual.length === expected.length && actual.every((key, index) => key === expected[index]);
+}
+
+export function hasStrictCardShape(value: unknown): boolean {
+  if (!isObject(value) || !hasExactKeys(value, CARD_KEYS)) return false;
+  const source = value['source'];
+  const toolRun = value['toolRun'];
+  const sprite = value['sprite'];
+  return (
+    hasExactKeys(source, SOURCE_KEYS) &&
+    hasExactKeys(toolRun, TOOL_RUN_KEYS) &&
+    hasExactKeys(sprite, SPRITE_KEYS)
+  );
+}
+
+export function assertStrictCardShape(card: ProvenanceCard): void {
+  assertValidProvenanceCard(card);
+  if (!hasStrictCardShape(card)) {
+    throw new ProvenanceError('invalid_card', 'la tarjeta tiene campos desconocidos o ausentes');
+  }
+}
+
+export function parseCardJsonStrict(text: string): ProvenanceCard {
+  const card = parseCardJson(text);
+  assertStrictCardShape(card);
+  return card;
+}
