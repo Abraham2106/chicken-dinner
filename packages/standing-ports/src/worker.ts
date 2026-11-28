@@ -25,7 +25,7 @@ export function createApifyWorkerAdapter(client: ApifyClient, actorIds: Readonly
     if (!actorId) throw new RangeError(`Actor no configurado para ${service}`);
     const run = await client.startActor(actorId, input, { waitForFinish: 60 });
     const done = await client.waitForRun(run.id, { timeoutMs: 120_000 });
-    if (done.status !== 'SUCCEEDED') throw new Error(`Actor terminÃ³ con ${done.status}`);
+    if (done.status !== 'SUCCEEDED') throw new Error(`Actor terminó con ${done.status}`);
     if (!done.defaultDatasetId) throw new Error('Actor no produjo dataset');
     const page = await client.listDatasetItems(done.defaultDatasetId, { limit: 100 });
     return { items: page.items, origin: 'real', untrusted: true };

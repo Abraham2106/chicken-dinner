@@ -200,15 +200,22 @@ test('H-054 consolidation journals W decay even when the bond is not pruned', as
 test('H-058 a continuity flag forces approval for the next small payment', async () => {
   const h = harness({ continuity: { async check() { return { flagged: true, similarity: 0, comparedTo: ['prior'], origin: 'simulated' as const }; }, async remember() {} } });
   const walletStore = new BondStore(params);
-  const flow = createStandingFlow({ host: { hostAgent, params, ports: { invite: h.invite, continuity: h.continuity, judge: { async judge() { return { r: 1, failed: false, rationale: 'flagged path', origin: 'seeded' as const }; } }, journal: h.journal, worker: createMemoryWorkerPort({ search: ['result'] }), reasoner: createMemoryReasonerPort() }, store: h.store, clock: () => new Date('2026-11-28T12:00:00.000Z'), continuityThreshold: 0.35, serviceCatalog }, wallet: { payerAgent: visitor, params, payments: createMemoryPaymentsPort(() => 'approved'), store: walletStore, journal: h.journal } });
+  let approvalStatus: 'approved' | 'pending' = 'approved';
+  const payments = createMemoryPaymentsPort(() => approvalStatus);
+  const flow = createStandingFlow({ host: { hostAgent, params, ports: { invite: h.invite, continuity: h.continuity, judge: { async judge() { return { r: 1, failed: false, rationale: 'flagged path', origin: 'seeded' as const }; } }, journal: h.journal, worker: createMemoryWorkerPort({ search: ['result'] }), reasoner: createMemoryReasonerPort() }, store: h.store, clock: () => new Date('2026-11-28T12:00:00.000Z'), continuityThreshold: 0.35, serviceCatalog }, wallet: { payerAgent: visitor, params, payments, store: walletStore, journal: h.journal } });
   const token = (await issue(h)).token;
   assert.equal((await flow.wallet.pay({ counterparty: hostAgent, amountUsd: 1, interactionId: 'before-flag', description: 'first' })).decision, 'approval');
   for (let index = 0; index < 3; index++) await flow.wallet.learn({ id: `before-flag-${index}`, at: `2026-11-28T11:00:0${index}.000Z`, counterparty: hostAgent, adopted: 1, outcome: 1, failed: 0, origin: 'seeded', cause: 'good' });
-  await flow.handleRequest({ token, visitor, service: 'search', requestText: 'first flagged request', interactionId: 'continuity-flag-only', adopted: true });
-  const trace = await flow.handleRequest({ token, visitor, service: 'search', requestText: 'next payment after flag', interactionId: 'after-continuity', amountUsd: 1, adopted: true });
-  assert.equal(trace.payment?.decision, 'approval');
-  assert.match(trace.payment?.reason ?? '', /continuity-flag/);
-  assert.equal(walletStore.list().some((bond) => bond.events.some((event) => event.kind === 'interaction' && event.failed === 1)), true);
+  approvalStatus = 'pending';
+  const rarePayment = await flow.handleRequest({ token, visitor, service: 'search', requestText: 'first flagged request', interactionId: 'continuity-flag-payment', amountUsd: 1, adopted: true });
+  assert.equal(rarePayment.payment?.decision, 'approval');
+  assert.match(rarePayment.payment?.reason ?? '', /continuity-flag/);
+  const restored = createWallet({ payerAgent: visitor, params, payments, store: walletStore, journal: h.journal, snapshot: flow.wallet.snapshot() });
+  const afterRestore = await restored.pay({ counterparty: hostAgent, amountUsd: 1, interactionId: 'after-continuity-restore', description: 'next payment after restart' });
+  assert.equal(afterRestore.decision, 'approval');
+  assert.match(afterRestore.reason, /continuity-flag/);
+  assert.equal(h.store.get(hostAgent, visitor)?.events.some((event) => event.kind === 'continuity-flag'), true);
+  assert.equal(walletStore.list().some((bond) => bond.events.some((event) => event.id === 'continuity-flag-payment')), false, 'el pago pendiente detiene el trabajo y el aprendizaje');
 });
 
 test('H-059 an empty worker result never counts as adoption, even with a favorable judgment', async () => {
