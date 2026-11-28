@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/provenance",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Tarjeta de procedencia y contexto de una afirmación en cinco partes: semántica, autoridad, política, frescura y procedencia.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/provenance/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/provenance/tsconfig.json"
+  }
+}
