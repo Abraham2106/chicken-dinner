@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/sprites-gateway",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Transporte HTTP para conectores de Sprites (gateway sin token y modo directo local), con timeouts, AbortSignal, reintentos, errores tipados con request id, descubrimiento de conectores y registro de uso exportable.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/sprites-gateway/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/sprites-gateway/tsconfig.json"
+  }
+}
