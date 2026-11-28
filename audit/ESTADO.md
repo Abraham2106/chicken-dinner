@@ -8,19 +8,16 @@ Para ver el estado de las tareas: `.silka/tasks-v1/tasks.json` (campo `state`). 
 
 ## Fase actual
 
-- Fases 1, 2 y 3 cerradas.
-- Fase 4, primera vuelta (audit/fase4/verificacion.md): 22 cerrados, 5 reabiertos, 7 nuevos (H-048 a H-054).
-- Fase 5: fix-A y fix-B integrados.
-- Fase 4, segunda vuelta (audit/fase4/verificacion-2.md): 7 cerrados, H-025 abierto con razón, 4 reabiertos y H-055 nuevo.
-- Fase 5, ronda C en curso: tk-73fee83b (H-035, H-049, H-050, H-053, H-055).
+**Cerrado.** Las fases 0 a 6 están completas. Entregables: audit/INFORME-FINAL.md y ESTADO.md en la raíz.
+
+- Verificaciones independientes: audit/fase4/verificacion.md, -2, -3, -4 y -5 (cada una con un sol nuevo y un clon limpio sin red).
+- Auditoría final sin leer audit/: audit/final/sol-final.md (sobre 5798afb). Sus hallazgos se mapearon al registro en INFORME-FINAL §7.
+- Registro: 64 hallazgos, 42 cerrados y 22 abiertos, todos con razón escrita. Los de severidad alta abiertos son H-025, H-030, H-043 y H-049.
+- Estado final verificado: typecheck 32/32; 2179 tests (2178 pasan, 1 skip preexistente); demo exit 0; check-encoding sin BOM ni mojibake.
 
 ## Tareas en vuelo
 
-| Tarea Silka | Agente | Qué | Estado |
-|---|---|---|---|
-| tk-73fee83b | luna | fase 5 fix-C | lanzada |
-
-Siguiente: tercera verificación de fix-C con un sol nuevo, después la fase 6 con un sol final que no lea audit/, y por último INFORME-FINAL y ESTADO.md raíz.
+Ninguna.
 
 ## Integrado en main
 

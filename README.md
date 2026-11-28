@@ -48,4 +48,4 @@ Todo el código de los paquetes `standing-*` y estos documentos fueron escritos 
 
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Documentos de Standing](docs/standing/)
-- [Informe final de auditoría](audit/INFORME-FINAL.md) (pendiente de escritura)
+- [Informe final de auditoría](audit/INFORME-FINAL.md) · [Estado: real, simulado y qué falta](ESTADO.md)
