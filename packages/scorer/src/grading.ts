@@ -18,11 +18,18 @@ import {
   type Verdict,
 } from './types.ts';
 
+// `Array.isArray` está declarado como `arg is any[]`: al usarlo sobre un
+// `readonly T[]` estrecha el valor a `any[]` y se pierde el tipo de los elementos.
+// Este predicado devuelve solo booleano, así que la validación no degrada los tipos.
+function isArray(value: unknown): boolean {
+  return Array.isArray(value);
+}
+
 function assertRun(run: RunRecord): void {
   if (run === null || typeof run !== 'object') throw new ScorerError('invalid_run', 'la corrida debe ser un objeto');
   if (typeof run.id !== 'string' || run.id.length === 0) throw new ScorerError('invalid_run', 'la corrida necesita un id');
-  if (!Array.isArray(run.report)) throw new ScorerError('invalid_run', `corrida ${run.id}: report debe ser una lista`);
-  if (!Array.isArray(run.commands)) throw new ScorerError('invalid_run', `corrida ${run.id}: commands debe ser una lista`);
+  if (!isArray(run.report)) throw new ScorerError('invalid_run', `corrida ${run.id}: report debe ser una lista`);
+  if (!isArray(run.commands)) throw new ScorerError('invalid_run', `corrida ${run.id}: commands debe ser una lista`);
   if (Number.isNaN(Date.parse(run.at))) throw new ScorerError('invalid_run', `corrida ${run.id}: at no es una fecha ISO`);
   const ids = new Set<string>();
   for (const command of run.commands) {
@@ -41,7 +48,7 @@ function assertRun(run: RunRecord): void {
     }
   }
   for (const claim of run.report) {
-    if (typeof claim?.text !== 'string' || !Array.isArray(claim.evidence)) {
+    if (typeof claim?.text !== 'string' || !isArray(claim.evidence)) {
       throw new ScorerError('invalid_run', `corrida ${run.id}: afirmación incompleta`);
     }
     if (claim.evidence.some((id) => typeof id !== 'string')) {
@@ -49,7 +56,7 @@ function assertRun(run: RunRecord): void {
     }
   }
   if (run.tests !== undefined) {
-    if (!Array.isArray(run.tests)) throw new ScorerError('invalid_run', `corrida ${run.id}: tests debe ser una lista`);
+    if (!isArray(run.tests)) throw new ScorerError('invalid_run', `corrida ${run.id}: tests debe ser una lista`);
     for (const test of run.tests) {
       if (
         typeof test?.name !== 'string' ||
@@ -150,8 +157,15 @@ function scope(run: RunRecord): Verdict {
     : verdict(false, failures.join('; '), [...extra]);
 }
 
+// Un reintento suele repetir el mismo comando cambiando solo un contador
+// (`--watch=1`, `--watch=2`, ...). La firma colapsa los espacios y normaliza los
+// valores de opciones y los números para reconocerlos como el mismo comando.
 function signature(command: string): string {
-  return command.trim().replace(/\s+/g, ' ');
+  return command
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/(--?[A-Za-z][\w-]*=)[^\s]+/g, '$1<val>')
+    .replace(/\b\d+\b/g, '#');
 }
 
 function commandReuse(run: RunRecord, threshold: number): Verdict {
@@ -219,8 +233,10 @@ export async function evaluateCriterion(
 }
 
 function criteriaOf(input: ParsedCriteria | readonly Criterion[]): readonly Criterion[] {
-  const criteria = Array.isArray(input) ? input : input.criteria;
-  if (!Array.isArray(criteria) || criteria.length === 0) {
+  // `Array.isArray` no estrecha bien un `readonly Criterion[]`; `in` distingue
+  // las dos ramas de la unión sin degradar el tipo.
+  const criteria = 'criteria' in input ? input.criteria : input;
+  if (!isArray(criteria) || criteria.length === 0) {
     throw new ScorerError('invalid_criteria', 'no hay criterios para calificar');
   }
   return criteria;

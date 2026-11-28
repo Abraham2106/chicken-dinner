@@ -105,7 +105,9 @@ export interface FailureRecord {
   readonly runId: string;
   readonly at: string;
   readonly reason: string;
-  readonly evidence: readonly string[];
+  // Los almacenes devuelven copias: el llamador puede mutar esta lista para
+  // comprobar que el original no se altera (ver suite de contrato).
+  evidence: string[];
 }
 
 export interface FailureLedger {

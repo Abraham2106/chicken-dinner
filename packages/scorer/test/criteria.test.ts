@@ -6,7 +6,7 @@ import { idFromText, parseCriteria, readCriteria } from '../src/criteria.ts';
 const MARKDOWN = `# Criterios del calificador
 
 - \`C1\` (claim-evidence) Toda afirmación está respaldada por un comando que corrió.
-2. [x] `C2` (new-tests) Los tests nuevos fallan sin el cambio.
+2. [x] \`C2\` (new-tests) Los tests nuevos fallan sin el cambio.
 - (scope) Hizo lo pedido y nada más.
 * Sin tipo declarado: se deriva el id.
 `;
