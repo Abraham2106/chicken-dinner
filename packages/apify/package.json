@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/apify",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Cliente de Apify sin dependencias: correr Actores con input tipado, esperar con polling y timeout, leer datasets paginados, costo y uso reportado, abortar corridas y buscar en la Store con señales de uso y criterio registrado.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/apify/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/apify/tsconfig.json"
+  }
+}
