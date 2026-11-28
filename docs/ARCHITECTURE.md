@@ -1,6 +1,6 @@
 # Standing: arquitectura
 
-Standing es una capa de confianza aprendida para agentes de dueños distintos que corren en Fly.io Sprites. Cada relación tiene un lazo dirigido `W` entre 0 y 1 que determina el tope de gasto, los permisos y la continuidad de identidad. El lazo se aprende de eventos de la relación, no de pesos escritos a mano, con una regla hebbiana modulada por recompensa adaptada de *Wired Together*.
+Standing está diseñado como una capa de confianza aprendida para agentes de dueños distintos en Fly.io Sprites. Esta versión es un prototipo local sin red. Cada relación tiene un lazo dirigido `W` entre 0 y 1 que determina el tope de gasto, los permisos y la continuidad de identidad. El lazo se aprende de eventos de la relación, no de pesos escritos a mano, con una regla hebbiana modulada por recompensa adaptada de *Wired Together*.
 
 ## Paquetes del producto
 
@@ -70,7 +70,7 @@ La implementación de demo no llama a servicios externos: usa dobles, transporte
 
 ## Toolchain y ejecución sin red
 
-El repositorio requiere Node.js `>=24`, que ejecuta los archivos TypeScript con el type stripping nativo y sintaxis borrable. El toolchain usado por los scripts está vendorizado en `toolchain/`; no hay que descargar dependencias. `scripts/run-all.mjs` ejecuta `typecheck` o `test` por paquete. `npm run loc` es el comando previsto para reportar líneas de código cuando el script esté disponible.
+El repositorio requiere Node.js `>=24`, que ejecuta los archivos TypeScript con el type stripping nativo y sintaxis borrable. El toolchain usado por los scripts está vendorizado en `toolchain/`; no hay que descargar dependencias. `scripts/run-all.mjs` ejecuta `typecheck` o `test` por paquete. `node scripts/loc.mjs` reporta líneas de `src` y `test`; `node scripts/check-encoding.mjs` verifica codificación y mojibake.
 
 Desde la raíz, con Node instalado y el repositorio clonado, la verificación y demo local no requieren red:
 
@@ -81,4 +81,4 @@ node scripts/run-all.mjs test
 node packages/standing-demo/src/run.ts
 ```
 
-La demo escribe `packages/standing-demo/out/proof/index.html` y `packages/standing-demo/out/proof/proof.json`. El `package.json` de este checkout no declara todavía el script `npm run loc`; consúltese la sección de verificación de `audit/entregas/docs-standing.md` para la salida observada.
+La demo escribe `packages/standing-demo/out/proof/index.html` y `packages/standing-demo/out/proof/proof.json`. La demo y estas verificaciones locales no llaman servicios externos.
