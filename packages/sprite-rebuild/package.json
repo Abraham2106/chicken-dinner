@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/sprite-rebuild",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Reconstrucción de Sprites desde git, archivos remotos e índice, y prueba de vida de conectores con reporte JSON; sin dependencias de runtime.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/sprite-rebuild/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/sprite-rebuild/tsconfig.json"
+  }
+}
