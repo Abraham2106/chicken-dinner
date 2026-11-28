@@ -16,7 +16,7 @@ const service = 'catalog-search';
 const capPolicy = { floor: 1, ceiling: 20, exponent: 2, currency: 'USD' };
 
 export interface ProofRow { section: string; name: string; expected?: string; observed: string; cause: string; origin: Origin; label: string; passed: boolean }
-export interface DemoResult { steps: Array<{ name: string; expected: string; observed: string; origin: Origin; label: string; passed: boolean }>; rows: ProofRow[]; capChanges: Array<{ before: number; after: number; cause: string; origin: Origin; label: string }>; bonds: Array<{ key: string; weight: number }>; passed: boolean }
+export interface DemoResult { steps: Array<{ name: string; expected: string; observed: string; origin: Origin; label: string; passed: boolean }>; rows: ProofRow[]; capChanges: Array<{ before: number; after: number; cause: string; origin: Origin; label: string }>; bonds: Array<{ store: 'host' | 'wallet'; key: string; weight: number }>; snapshot: { host: ReturnType<BondStore['snapshot']>; wallet: ReturnType<BondStore['snapshot']> }; passed: boolean }
 
 function escapeHtml(value: unknown): string {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
@@ -103,11 +103,12 @@ export async function runDemo(outDir = join(root, 'out')): Promise<DemoResult> {
   const nightWake = await wake({ store: hostStore, sleep });
   const prunedKey = pruned[0]?.key;
   const diffShowsPruned = Boolean(prunedKey && (diff.removed.includes(prunedKey) || nightWake.diff.removed.includes(prunedKey)));
-  const step5Observed = `${night.checkpoint.id}; ${diffShowsPruned ? `diff poda ${prunedKey}` : 'diff sin poda'}`;
+  const step5Observed = `${night.checkpoint.id} (checkpoint simulado); ${diffShowsPruned ? `diff poda ${prunedKey}` : 'diff sin poda'}`;
   const step5Ok = pruned.length > 0 && diffShowsPruned;
-  steps.push({ name: 'Paso 5 · consolidación nocturna', expected: 'checkpoint y diff con conexión podada', observed: step5Observed, origin: 'real', label: 'real', passed: step5Ok });
-  rows.push({ section: 'Recorrido', name: 'Paso 5 · consolidación nocturna', expected: 'checkpoint y diff con conexión podada', observed: step5Observed, cause: 'Olvido temporal y umbral de poda aplicados a eventos históricos; checkpoint de memoria.', origin: 'real', label: 'real', passed: step5Ok });
-  console.log(`${step5Ok ? '✓' : '✗'} Paso 5 · noche: ${step5Observed} [real]`);
+  steps.push({ name: 'Paso 5 · checkpoint', expected: 'checkpoint simulado y diff con conexión podada', observed: step5Observed, origin: 'simulated', label: 'simulado', passed: step5Ok });
+  rows.push({ section: 'Recorrido', name: 'Consolidación nocturna', expected: 'olvido y poda aplicados', observed: `${night.changes.length} cambios; ${pruned.length} lazos podados`, cause: 'Cálculo local de olvido temporal y umbral de poda sobre eventos históricos.', origin: 'real', label: 'real', passed: pruned.length > 0 });
+  rows.push({ section: 'Recorrido', name: 'Paso 5 · checkpoint', expected: 'checkpoint simulado y diff con conexión podada', observed: step5Observed, cause: 'El SleepPort de memoria devuelve un checkpoint simulado; el diff refleja la poda local.', origin: 'simulated', label: 'simulado', passed: step5Ok });
+  console.log(`${step5Ok ? '✓' : '✗'} Paso 5 · checkpoint: ${step5Observed} [simulado]`);
 
   const controls: ProofRow[] = [];
   const addControl = (name: string, observed: string, blocked: boolean, cause: string, origin: Origin = 'simulated') => controls.push({ section: 'Control negativo', name, expected: 'bloqueado/pide aprobación', observed, cause, origin, label: label(origin), passed: blocked });
@@ -135,8 +136,12 @@ export async function runDemo(outDir = join(root, 'out')): Promise<DemoResult> {
   for (const entry of await journal.read()) {
     rows.push({ section: 'Diario', name: 'Cambio de lazo/tope', observed: entry, cause: entry.includes('causa:') ? entry.slice(entry.indexOf('causa:') + 6).split(' | ')[0] ?? 'evento de diario' : 'evento de diario', origin: entry.includes('[sembrado]') ? 'seeded' : entry.includes('[real]') ? 'real' : 'simulated', label: entry.includes('[sembrado]') ? 'sembrado' : entry.includes('[real]') ? 'real' : 'simulado', passed: true });
   }
-  const bonds = replay(seedEvents, params);
-  const result: DemoResult = { steps, rows, capChanges, bonds: [...bonds.values()].map((bond) => ({ key: bond.key, weight: bond.W })), passed: steps.every((step) => step.passed) && controls.every((control) => control.passed) && capChanges.every((change) => change.after > change.before) };
+  const snapshot = { host: hostStore.snapshot(), wallet: walletStore.snapshot() };
+  const bonds: DemoResult['bonds'] = [
+    ...hostStore.list().map((bond) => ({ store: 'host' as const, key: bond.key, weight: bond.W })),
+    ...walletStore.list().map((bond) => ({ store: 'wallet' as const, key: bond.key, weight: bond.W })),
+  ];
+  const result: DemoResult = { steps, rows, capChanges, bonds, snapshot, passed: steps.every((step) => step.passed) && controls.every((control) => control.passed) && capChanges.every((change) => change.after > change.before) };
   await mkdir(join(outDir, 'proof'), { recursive: true });
   await writeFile(join(outDir, 'proof', 'proof.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
   await writeFile(join(outDir, 'proof', 'index.html'), renderProof(result), 'utf8');

@@ -45,17 +45,56 @@ test('demo crea cinco pasos y controles negativos observados en un directorio te
   }
 });
 
-test('pesos publicados vienen solo de reproducir los eventos desde cero y fixtures no fijan W', async () => {
+test('proof publica pesos finales reproducibles desde sus snapshots y fixtures no fijan W', async () => {
   const seed = JSON.parse(await readFile(new URL('./fixtures/seed-events.json', packageDir), 'utf8')) as ConstructorParameters<typeof BondStore>[1] extends { events: infer E } ? E : never;
   assert.ok(Array.isArray(seed));
   const typedEvents = seed as NonNullable<ConstructorParameters<typeof BondStore>[1]>['events'];
   const computed = replay(typedEvents, DEFAULT_PARAMS);
   const out = await mkdtemp(join(tmpdir(), 'standing-replay-'));
   try {
-    const result = await runDemo(out);
-    assert.deepEqual(result.bonds.map(({ key, weight }) => [key, weight]), [...computed.values()].map((bond) => [bond.key, bond.W]));
+    await runDemo(out);
+    const proof = JSON.parse(await readFile(join(out, 'proof', 'proof.json'), 'utf8')) as Awaited<ReturnType<typeof runDemo>>;
+    for (const store of ['host', 'wallet'] as const) {
+      const replayed = replay(proof.snapshot[store].events, DEFAULT_PARAMS);
+      const published = proof.bonds.filter((bond) => bond.store === store).map(({ key, weight }) => [key, weight]);
+      assert.deepEqual(published, [...replayed.values()].map((bond) => [bond.key, bond.W]), `${store}: snapshot replay from W=0 matches published final weights`);
+
+      const demoEvents = proof.snapshot[store].events.filter((event) => !typedEvents.some((seeded) => seeded.id === event.id));
+      const touchedKeys = new Set(demoEvents.map((event) => `${event.from.agentId}->${event.to.agentId}`));
+      assert.ok(touchedKeys.size > 0, `${store}: demo appended events to at least one bond`);
+      assert.ok([...touchedKeys].some((key) => {
+        const [from, to] = key.split('->');
+        const initialWeight = computed.get(`${from}->${to}`)?.W ?? 0;
+        const finalWeight = proof.bonds.find((bond) => bond.store === store && bond.key === key)?.weight;
+        return finalWeight !== undefined && finalWeight !== initialWeight;
+      }), `${store}: at least one demo-touched bond changed from its seeded weight`);
+    }
     const fixtures = await Promise.all(['seed-events.json', 'jev-recorded.json'].map((name) => readFile(new URL(`./fixtures/${name}`, packageDir), 'utf8')));
     assert.ok(fixtures.every((fixture) => !/(?:"W"|"weight"|"bondWeight")\s*:/.test(fixture)), 'los fixtures no guardan pesos W');
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('paso 5 distingue consolidación real del checkpoint simulado', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'standing-labels-'));
+  try {
+    const result = await runDemo(out);
+    const checkpoint = result.steps.find((step) => step.name === 'Paso 5 · checkpoint');
+    assert.ok(checkpoint);
+    assert.equal(checkpoint.origin, 'simulated');
+    assert.equal(checkpoint.label, 'simulado');
+    assert.match(checkpoint.observed, /checkpoint simulado/);
+    const proof = JSON.parse(await readFile(join(out, 'proof', 'proof.json'), 'utf8')) as Awaited<ReturnType<typeof runDemo>>;
+    const checkpointRow = proof.rows.find((row) => row.name === 'Paso 5 · checkpoint');
+    assert.ok(checkpointRow);
+    assert.equal(checkpointRow.origin, 'simulated');
+    assert.equal(checkpointRow.label, 'simulado');
+    const consolidation = proof.rows.find((row) => row.name === 'Consolidación nocturna');
+    assert.ok(consolidation);
+    assert.equal(consolidation.origin, 'real');
+    assert.equal(consolidation.label, 'real');
+    assert.match(consolidation.observed, /lazos podados/);
   } finally {
     await rm(out, { recursive: true, force: true });
   }
