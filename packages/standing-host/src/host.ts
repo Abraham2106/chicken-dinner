@@ -43,16 +43,9 @@ export function createHost(config: HostConfig) {
       const classification = config.serviceCatalog[request.service];
       if (!classification || tier.tools === 'read-only' && classification !== 'read') {
         trace.status = 'rejected';
-        trace.steps.push({ name: 'Trabaja', result: classification ? 'denegado por nivel' : 'servicio no catalogado', origin: 'simulated', cause: classification ? 'el nivel read-only no autoriza la escritura; Worker no invocado' : 'el servicio no figura en el catÃ¡logo; Worker no invocado' });
+        trace.steps.push({ name: 'Trabaja', result: classification ? 'denegado por nivel' : 'servicio no catalogado', origin: 'simulated', cause: classification ? 'el nivel read-only no autoriza la escritura; Worker no invocado' : 'el servicio no figura en el catálogo; Worker no invocado' });
         return trace;
       }
-      if (request.amountUsd !== undefined) {
-        if (!config.wallet) throw new Error('createHost no tiene billetera; usa createStandingFlow para peticiones con monto');
-        const payment = await config.wallet.pay({ counterparty: hostAgent, amountUsd: request.amountUsd, interactionId: request.interactionId, description: `Servicio ${request.service}`, invitationCapUsd: inviteCheck.invite.capUsd });
-        trace.payment = { decision: payment.decision, status: 'status' in payment ? payment.status : undefined, ref: payment.ref, origin: payment.origin, reason: 'reason' in payment ? payment.reason : undefined };
-        trace.steps.push({ name: 'Paga', result: `${payment.decision}${'status' in payment ? `; ${payment.status}` : ''}${'reason' in payment ? `; ${payment.reason}` : ''}; USD ${request.amountUsd.toFixed(2)}; cap invitación USD ${inviteCheck.invite.capUsd.toFixed(2)}`, origin: payment.origin, cause: payment.decision === 'approval' ? payment.reason : payment.decision === 'rejected' ? payment.reason : 'pago registrado por la billetera del visitante con lazo visitante → anfitrión' });
-        if (payment.decision === 'rejected' || payment.decision === 'approval' && payment.status !== 'approved') { trace.status = 'rejected'; return trace; }
-      } else trace.steps.push({ name: 'Paga', result: 'sin monto solicitado', origin: 'simulated', cause: 'la petición no incluye pago' });
       if (continuity.flagged) {
         const flag: BondEvent = { id: `${request.interactionId}:continuity`, at: iso(config.clock()), from, to, fromOwner: from.ownerId, toOwner: to.ownerId, origin: continuity.origin, cause: `continuidad marcada (${continuity.similarity.toFixed(3)} < ${config.continuityThreshold})`, kind: 'continuity-flag' };
         const afterFlag = store.append(flag);
@@ -65,6 +58,13 @@ export function createHost(config: HostConfig) {
         currentW = afterFlag.W;
         config.wallet?.requireApprovalNext(hostAgent);
       }
+      if (request.amountUsd !== undefined) {
+        if (!config.wallet) throw new Error('createHost no tiene billetera; usa createStandingFlow para peticiones con monto');
+        const payment = await config.wallet.pay({ counterparty: hostAgent, amountUsd: request.amountUsd, interactionId: request.interactionId, description: `Servicio ${request.service}`, invitationCapUsd: inviteCheck.invite.capUsd });
+        trace.payment = { decision: payment.decision, status: 'status' in payment ? payment.status : undefined, ref: payment.ref, origin: payment.origin, reason: 'reason' in payment ? payment.reason : undefined };
+        trace.steps.push({ name: 'Paga', result: `${payment.decision}${'status' in payment ? `; ${payment.status}` : ''}${'reason' in payment ? `; ${payment.reason}` : ''}; USD ${request.amountUsd.toFixed(2)}; cap invitación USD ${inviteCheck.invite.capUsd.toFixed(2)}`, origin: payment.origin, cause: payment.decision === 'approval' ? payment.reason : payment.decision === 'rejected' ? payment.reason : 'pago registrado por la billetera del visitante con lazo visitante → anfitrión' });
+        if (payment.decision === 'rejected' || payment.decision === 'approval' && payment.status !== 'approved') { trace.status = 'rejected'; return trace; }
+      } else trace.steps.push({ name: 'Paga', result: 'sin monto solicitado', origin: 'simulated', cause: 'la petición no incluye pago' });
       await ports.continuity.remember(relation, request.requestText, request.interactionId);
       const worker = await ports.worker.run({ service: effectiveService, input: request.requestText, permission: tier.tools === 'direct' ? 'direct' : 'read-only', catalog: config.serviceCatalog });
       const cleanItems = sanitizeUntrusted(worker.items);

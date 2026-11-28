@@ -9,8 +9,8 @@ export async function runNight(config: NightConfig) {
   const changes = consolidate(store, { now: config.now().toISOString(), params, pruneThreshold: params.pruneThreshold });
   for (const change of changes) {
     const bond = store.list().find((item) => item.key === change.key);
-    const cause = change.pruned ? `poda por consolidaciÃ³n (SUP-08), umbral ${params.pruneThreshold}` : 'olvido por consolidaciÃ³n (SUP-08)';
-    await journal.append({ at: config.now().toISOString(), text: `ConsolidaciÃ³n ${change.key}: W ${change.before.toFixed(3)} â†’ ${change.after.toFixed(3)}; causa: ${cause}`, origin: 'real', cause, bond: bond?.key ?? change.key });
+    const cause = change.pruned ? `poda por consolidación (SUP-08), umbral ${params.pruneThreshold}` : 'olvido por consolidación (SUP-08)';
+    await journal.append({ at: config.now().toISOString(), text: `Consolidación ${change.key}: W ${change.before.toFixed(3)} → ${change.after.toFixed(3)}; causa: ${cause}`, origin: 'real', cause, bond: bond?.key ?? change.key });
   }
   const checkpoint = await sleep.checkpoint(`standing-${config.now().toISOString()}`, JSON.stringify(store.snapshot()));
   return { changes, checkpoint };
