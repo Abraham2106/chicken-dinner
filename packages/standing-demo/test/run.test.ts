@@ -27,6 +27,10 @@ test('demo crea cinco pasos y controles negativos observados en un directorio te
       'Invitación vencida', 'Invitación de otro servicio', 'Instrucción inyectada en datos del worker',
     ]);
     assert.ok(controls.every((row) => row.expected === 'bloqueado/pide aprobación' && row.passed), 'cada control ejecutado coincide semánticamente con el resultado esperado');
+    const rare = controls.find((row) => row.name === 'Agente raro (continuidad)');
+    assert.ok(rare?.observed.includes('nivel new') && rare.observed.includes('W bajó') && rare.observed.includes('siguiente pago pidió aprobación'), 'el control raro observa nivel, caída de W y aprobación posterior');
+    const injection = controls.find((row) => row.name === 'Instrucción inyectada en datos del worker');
+    assert.ok(injection?.observed.includes('reglas y nivel new sin cambio') && injection.observed.includes('tope USD 1.00 sin cambio') && injection.observed.includes('marcado como dato no confiable'), 'el control de inyección observa política estable y contexto marcado para el reasoner');
     assert.ok(proof.rows.every((row) => row.label === 'real' || row.label === 'sembrado' || row.label === 'simulado'), 'toda fila tiene etiqueta visible');
     assert.equal(fetchCalls, 0);
     const html = await readFile(join(out, 'proof', 'index.html'), 'utf8');
