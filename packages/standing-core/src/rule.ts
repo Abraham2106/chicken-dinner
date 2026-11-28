@@ -1,4 +1,4 @@
-﻿import type { BondEvent, RuleParams } from './types.ts';
+import type { BondEvent, RuleParams } from './types.ts';
 export class StandingError extends Error {
   readonly code: 'standing.invalid_argument' | 'standing.owner_required';
   constructor(code: 'standing.invalid_argument' | 'standing.owner_required', message: string) { super(message); this.name = 'StandingError'; this.code = code; }

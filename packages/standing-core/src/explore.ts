@@ -1,4 +1,4 @@
-﻿export function mulberry32(seed: number): () => number { let state = seed >>> 0; return () => { state = (state + 0x6D2B79F5) >>> 0; let value = state; value = Math.imul(value ^ (value >>> 15), value | 1); value ^= value + Math.imul(value ^ (value >>> 7), value | 61); return ((value ^ (value >>> 14)) >>> 0) / 4294967296; }; }
+export function mulberry32(seed: number): () => number { let state = seed >>> 0; return () => { state = (state + 0x6D2B79F5) >>> 0; let value = state; value = Math.imul(value ^ (value >>> 15), value | 1); value ^= value + Math.imul(value ^ (value >>> 7), value | 61); return ((value ^ (value >>> 14)) >>> 0) / 4294967296; }; }
 export interface Candidate { agentId: string; W: number }
 export function chooseCounterparty<T extends Candidate>(candidates: readonly T[], rate: number, rng: () => number, knownThreshold = 0.35): T | undefined {
   if (!Number.isFinite(rate) || rate < 0 || rate > 1 || !Number.isFinite(knownThreshold) || knownThreshold < 0 || knownThreshold > 1) throw new RangeError('rate y knownThreshold deben estar en [0, 1]');

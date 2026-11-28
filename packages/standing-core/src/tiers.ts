@@ -1,4 +1,4 @@
-﻿import type { Change, Tier } from './types.ts';
+import type { Change, Tier } from './types.ts';
 function ordered(table: readonly Tier[]): Tier[] { if (!table.length || table.some((tier) => !tier.name || !Number.isFinite(tier.minW) || tier.minW < 0 || tier.minW > 1)) throw new RangeError('Tabla de niveles inválida'); return [...table].sort((a, b) => a.minW - b.minW); }
 export function tierFor(W: number, table: readonly Tier[]): Tier { if (!Number.isFinite(W) || W < 0 || W > 1) throw new RangeError('W debe estar en [0, 1]'); const tiers = ordered(table); return tiers.filter((tier) => tier.minW <= W).at(-1) ?? tiers[0]!; }
 export function tierChange(beforeW: number, afterW: number, table: readonly Tier[]): Change<Tier> | undefined { const before = tierFor(beforeW, table); const after = tierFor(afterW, table); return before.name === after.name ? undefined : { before, after }; }

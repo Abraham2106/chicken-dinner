@@ -1,4 +1,4 @@
-﻿import type { SpendCap } from './types.ts';
+import type { SpendCap } from './types.ts';
 function validCap(cap: SpendCap): void { if (![cap.floor, cap.ceiling, cap.exponent].every(Number.isFinite) || cap.floor < 0 || cap.ceiling < cap.floor || cap.exponent <= 0 || !cap.currency) throw new RangeError('Parámetros de tope inválidos'); }
 export function spendCap(W: number, cap: SpendCap): number { validCap(cap); if (!Number.isFinite(W) || W < 0 || W > 1) throw new RangeError('W debe estar en [0, 1]'); return cap.floor + (cap.ceiling - cap.floor) * W ** cap.exponent; }
 export interface PaymentRequest { amount: number; W: number; isFirstPurchase: boolean; cap: SpendCap }

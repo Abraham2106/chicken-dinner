@@ -3,10 +3,20 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { BondStore, DEFAULT_PARAMS, replay } from '../../standing-core/src/index.ts';
+import { BondStore, DEFAULT_PARAMS, bondKey, replay } from '../../standing-core/src/index.ts';
 import { runDemo } from '../src/run.ts';
 
 const packageDir = new URL('../', import.meta.url);
+
+test('H-056 proof ceiling control reports the hard-ceiling reason', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'standing-ceiling-'));
+  try {
+    const result = await runDemo(out);
+    const ceiling = result.rows.find((row) => row.section === 'Control negativo' && row.name === 'Intento sobre el techo');
+    assert.equal(ceiling?.passed, true);
+    assert.match(ceiling?.observed ?? '', /above-ceiling/);
+  } finally { await rm(out, { recursive: true, force: true }); }
+});
 
 test('demo crea cinco pasos y controles negativos observados en un directorio temporal', async () => {
   const out = await mkdtemp(join(tmpdir(), 'standing-demo-'));
@@ -64,11 +74,10 @@ test('proof publica pesos finales reproducibles desde sus snapshots y fixtures n
       assert.deepEqual(published, [...replayed.values()].map((bond) => [bond.key, bond.W]), `${store}: snapshot replay from W=0 matches published final weights`);
 
       const demoEvents = proof.snapshot[store].events.filter((event) => !typedEvents.some((seeded) => seeded.id === event.id));
-      const touchedKeys = new Set(demoEvents.map((event) => `${event.from.agentId}->${event.to.agentId}`));
+      const touchedKeys = new Set(demoEvents.map((event) => bondKey(event.from, event.to)));
       assert.ok(touchedKeys.size > 0, `${store}: demo appended events to at least one bond`);
       assert.ok([...touchedKeys].some((key) => {
-        const [from, to] = key.split('->');
-        const initialWeight = computed.get(`${from}->${to}`)?.W ?? 0;
+        const initialWeight = computed.get(key)?.W ?? 0;
         const finalWeight = proof.bonds.find((bond) => bond.store === store && bond.key === key)?.weight;
         return finalWeight !== undefined && finalWeight !== initialWeight;
       }), `${store}: at least one demo-touched bond changed from its seeded weight`);

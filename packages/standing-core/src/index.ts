@@ -1,4 +1,4 @@
-﻿export * from './types.ts';
+export * from './types.ts';
 export * from './rule.ts';
 export * from './params.ts';
 export * from './store.ts';

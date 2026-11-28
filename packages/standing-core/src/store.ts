@@ -1,5 +1,5 @@
-﻿import { applyRule, StandingError } from './rule.ts';
-import { bondKey, type BondEvent, type BondKey, type BondState, type RuleParams } from './types.ts';
+import { applyRule, StandingError } from './rule.ts';
+import { bondKey, type AgentRef, type BondEvent, type BondKey, type BondState, type RuleParams } from './types.ts';
 export interface BondSnapshot { version: 1; events: BondEvent[]; pruned: BondKey[] }
 export function validateEvent(event: BondEvent): void {
   if (!event.from.agentId.trim() || !event.to.agentId.trim() || !event.fromOwner.trim() || !event.toOwner.trim()) throw new StandingError('standing.owner_required', 'Cada agente y lazo requiere un dueño');
@@ -41,7 +41,14 @@ export class BondStore {
     this.events.push(structuredClone(event)); this.pruned.delete(key); this.states.set(key, rebuilt); this.recalculations += 1;
     return structuredClone(rebuilt);
   }
-  get(from: string, to: string): BondState | undefined { const state = this.states.get(bondKey(from, to)); return state ? structuredClone({ ...state, pruned: this.pruned.has(state.key) }) : undefined; }
+  get(from: string | AgentRef, to: string | AgentRef): BondState | undefined {
+    const state = typeof from !== 'string' && typeof to !== 'string'
+      ? this.states.get(bondKey(from, to))
+      : typeof from === 'string' && typeof to === 'string'
+        ? (() => { const matches = [...this.states.values()].filter((item) => item.from.agentId === from && item.to.agentId === to); return matches.length === 1 ? matches[0] : undefined; })()
+        : undefined;
+    return state ? structuredClone({ ...state, pruned: this.pruned.has(state.key) }) : undefined;
+  }
   list(): BondState[] { return [...this.states.values()].map((state) => structuredClone({ ...state, pruned: this.pruned.has(state.key) })); }
   markPruned(key: BondKey): void { if (!this.states.has(key)) throw new StandingError('standing.invalid_argument', `Lazo inexistente: ${key}`); this.pruned.add(key); }
   snapshot(): BondSnapshot { return { version: 1, events: structuredClone(this.events), pruned: [...this.pruned].sort() }; }

@@ -15,7 +15,7 @@ export async function applyCorrections(input: { journal: JournalPort; store: Bon
       const eventIndex = bond.events.findIndex((event) => event.id === correction.eventId);
       const target = new BondStore(input.store.ruleParams);
       for (const event of bond.events.slice(0, eventIndex)) target.append(event);
-      value = target.get(bond.from.agentId, bond.to.agentId)?.W ?? 0;
+      value = target.get(bond.from, bond.to)?.W ?? 0;
       fromId = bond.from.agentId; toId = bond.to.agentId; signature = `revert:${correction.eventId}`; cause = `corrección humana revirtió ${correction.eventId}`;
     } else {
       fromId = correction.from; toId = correction.to; value = Number(correction.value);

@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_PARAMS, tierFor, tierChange, spendCap, decidePayment, mulberry32, chooseCounterparty, BondStore, consolidate, diffNetworks, describeChange, applyRule } from '../src/index.ts';
 import { interaction } from './fixtures.ts';
@@ -38,10 +38,18 @@ test('consolidation appends decay events and marks weak links pruned without del
 });
 test('diff reports added, changed and pruned edges; journal cites cause, term and origin', () => {
   const store = new BondStore(DEFAULT_PARAMS); const event = interaction('1'); const before = store.list(); const after = store.append(event);
-  const next = store.list(); const diff = diffNetworks(before, next); assert.deepEqual(diff.added, ['agent-A->agent-B']);
+  const next = store.list(); const diff = diffNetworks(before, next); assert.deepEqual(diff.added, [after.key]);
   const weak = { ...after, W: Math.max(0, after.W - 0.1) }; assert.deepEqual(diffNetworks([after], [weak]).changed[0], { key: after.key, before: after.W, after: weak.W });
   const line = describeChange({ ...after, W: 0 }, after, event, applyRule(0, event, DEFAULT_PARAMS).terms, undefined, { before: 1, after: 1.9 });
   assert.match(line, /tope de agent-B/); assert.match(line, /subió/); assert.match(line, /adoptó el resultado/); assert.match(line, /refuerzo/); assert.match(line, /\[real\]/);
+});
+test('H-060 diff ignores a bond already pruned in both snapshots', () => {
+  const store = new BondStore(DEFAULT_PARAMS);
+  const bond = store.append(interaction('already-pruned'));
+  store.markPruned(bond.key);
+  const pruned = store.list();
+  assert.deepEqual(diffNetworks(pruned, structuredClone(pruned)), { added: [], removed: [], changed: [] });
+  assert.deepEqual(diffNetworks([{ ...bond, pruned: false }], pruned).removed, [bond.key]);
 });
 
 

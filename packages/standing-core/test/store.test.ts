@@ -1,11 +1,11 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BondStore, DEFAULT_PARAMS, replay, StandingError } from '../src/index.ts';
+import { BondStore, DEFAULT_PARAMS, replay, bondKey, StandingError } from '../src/index.ts';
 import { interaction } from './fixtures.ts';
 test('T-24 replay coincide con store y snapshot JSON restaura estado', () => {
   const events = [interaction('1'), interaction('2'), interaction('3', { adopted: 0 })]; const store = new BondStore(DEFAULT_PARAMS);
   for (const event of events) store.append(event);
-  assert.equal(replay(events, DEFAULT_PARAMS).get('agent-A->agent-B')?.W, store.get('agent-A', 'agent-B')?.W);
+  assert.equal(replay(events, DEFAULT_PARAMS).get(bondKey(events[0]!.from, events[0]!.to))?.W, store.get('agent-A', 'agent-B')?.W);
   const restored = new BondStore(DEFAULT_PARAMS, JSON.parse(JSON.stringify(store.snapshot())));
   assert.deepEqual(restored.get('agent-A', 'agent-B'), store.get('agent-A', 'agent-B'));
 });
