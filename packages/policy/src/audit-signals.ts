@@ -1,4 +1,4 @@
-﻿import type { AuditEntry } from './audit.ts';
+import type { AuditEntry } from './audit.ts';
 
 export type AuditSignalKind = 'deny-burst' | 'repeated-action' | 'approval-delay' | 'budget-pressure';
 

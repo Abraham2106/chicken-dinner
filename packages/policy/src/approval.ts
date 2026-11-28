@@ -1,4 +1,4 @@
-﻿// Aprobaciones humanas: cola de solicitudes con TTL, eventos y un resolvedor que pausa una
+// Aprobaciones humanas: cola de solicitudes con TTL, eventos y un resolvedor que pausa una
 // acciÃ³n hasta que alguien aprueba o rechaza, o hasta el timeout (en cuyo caso la solicitud
 // pasa a "expired"). Una solicitud decidida o vencida no cambia de estado otra vez.
 

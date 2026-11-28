@@ -1,4 +1,4 @@
-﻿import type { AuditEntry, AuditStage } from './audit.ts';
+import type { AuditEntry, AuditStage } from './audit.ts';
 
 export interface AuditGroup {
   key: string;

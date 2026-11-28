@@ -1,4 +1,4 @@
-﻿import { it } from 'node:test';
+import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AuditLog, GENESIS_HASH, type AuditSink } from '../src/audit.ts';
 import { emptyCounter, type CounterStore } from '../src/budget.ts';

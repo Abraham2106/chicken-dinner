@@ -1,4 +1,4 @@
-﻿import type { BudgetDimension, BudgetSnapshot, Usage } from './budget.ts';
+import type { BudgetDimension, BudgetSnapshot, Usage } from './budget.ts';
 
 export interface BudgetUtilization {
   ruleId: string;

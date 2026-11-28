@@ -1,4 +1,4 @@
-﻿import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync } from 'node:sqlite';
 import { emptyCounter, type Counter, type CounterStore, type Reservation, type TransactResult } from './budget.ts';
 import { GENESIS_HASH, hashBody, verifyChain, verifyChainTail, type AuditEntry, type AuditSink, type ChainCheck } from './audit.ts';
 

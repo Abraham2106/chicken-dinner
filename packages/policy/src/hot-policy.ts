@@ -1,4 +1,4 @@
-﻿import type { CompiledPolicy } from './policy.ts';
+import type { CompiledPolicy } from './policy.ts';
 import { parsePolicy, parsePolicyJson } from './policy.ts';
 import { watch, type FSWatcher } from 'node:fs';
 import { readFile as readFileAsync } from 'node:fs/promises';

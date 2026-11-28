@@ -1,4 +1,4 @@
-﻿# Entrega: standing-core
+# Entrega: standing-core
 
 ## Cambios
 

@@ -1,4 +1,4 @@
-﻿// API pÃºblica de @chicken-dinner/policy: motor de reglas, presupuestos, guardia de red,
+// API pÃºblica de @chicken-dinner/policy: motor de reglas, presupuestos, guardia de red,
 // aprobaciones humanas, redacciÃ³n de secretos, auditorÃ­a encadenada y el gobernador que
 // los compone. Los fakes estÃ¡n en "@chicken-dinner/policy/testing".
 

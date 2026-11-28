@@ -1,4 +1,4 @@
-﻿import { tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createMemoryAuditSink } from '../src/testing.ts';
