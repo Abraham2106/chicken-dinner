@@ -8,19 +8,17 @@ Para ver el estado de las tareas: `.silka/tasks-v1/tasks.json` (campo `state`). 
 
 ## Fase actual
 
-- Fase 1 cerrada: `audit/fase1/{base,servicios,producto}.md`, `audit/LINEA-BASE.md`.
-- Fase 2 cerrada: registro unificado en `audit/HALLAZGOS.md` (H-001 a H-039), cada hallazgo con responsable o razón.
-- Fase 3 en ronda R1.
+- Fases 1 y 2 cerradas.
+- Fase 3 cerrada (rondas R1, R2 y R3 integradas). Desvíos del reparto: hy4 no pudo trabajar (H-012, H-040, H-043), así que ports, demo, limpiezas y docs los hizo luna.
+- Fase 4 en curso: verificación con un sol nuevo desde un clon limpio (tk-0ea4d42c).
 
 ## Tareas en vuelo
 
 | Tarea Silka | Agente | Qué | Estado |
 |---|---|---|---|
-| tk-1618201f | luna | standing-host | lanzada |
-| tk-69b91e6c | hy4 | limpieza-docs (H-014, H-015, H-037) | lanzada |
-| tk-05dd67f3 | hy4 | limpieza-codigo (H-019, H-033, H-036) | lanzada |
+| tk-0ea4d42c | sol | verificación fase 4 → audit/fase4/verificacion.md | lanzada |
 
-Siguiente: R2, con core-ports-fix (luna) y standing-demo (hy4) cuando host esté en main. Después R3 (docs Standing, hy4), fase 4 (sol de verificación nuevo), fase 6 (sol final nuevo).
+Siguiente: aplicar los veredictos (CERRAR o REABRIR), fase 5 si hay reabiertos, y fase 6 con un sol final nuevo que no lea audit/.
 
 ## Integrado en main
 
@@ -32,6 +30,12 @@ Siguiente: R2, con core-ports-fix (luna) y standing-demo (hy4) cuando host esté
 | fb0f3ed | standing-core (luna) | tsc ok; 12/12 |
 | d3b4664 | standing-ports (luna) | tsc ok; 15/15 |
 | 1244a3e, a728ef2, de4c6fb | auditorías fase 1 (sol) | solo agregan audit/fase1/*.md |
+| ae355d7 | standing-host (luna) | tsc ok; 10/10 |
+| 300fcf5, 6fd3603 | standing-demo + demo-fix (luna) | tests 3/3; run.ts exit 0 |
+| 89666b7 | core-ports-fix (luna) | core 13, ports 15, host 12 |
+| 16a6884 | limpieza-codigo (luna) | kv 183, curated-memory 61 (1 skip preexistente), brain-hands 61 |
+| f4ea9a2 | docs-standing (luna) | check-encoding ok |
+| 05222b7 | limpieza-docs-2 (luna) | check-encoding 70/70; loc ok |
 
 ## Bitácora
 
