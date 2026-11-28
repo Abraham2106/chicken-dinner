@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/route-policy",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Políticas de enrutamiento por conector como datos o código, API de decisión deny-by-default y middleware HTTP con 403 para pruebas negativas.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/route-policy/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/route-policy/tsconfig.json"
+  }
+}
