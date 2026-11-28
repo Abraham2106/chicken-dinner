@@ -36,7 +36,6 @@ export {
   type Severity,
   type Status,
   type ValidationResult,
-  type VerifyBriefOptions,
 } from './types.ts';
 
 export { assertHandoff, validateHandoff } from './schema.ts';
@@ -51,7 +50,12 @@ export {
   redactSecrets,
   toBrief,
 } from './brief.ts';
-export { checkCompleteness, makeChecklist, verifyBrief } from './verify.ts';
+export {
+  checkCompleteness,
+  makeChecklist,
+  verifyBrief,
+  type VerifyBriefOptions,
+} from './verify.ts';
 export { diffHandoffs, diffLines, formatDiff } from './diff.ts';
 export {
   createHandoff,

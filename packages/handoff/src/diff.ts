@@ -13,6 +13,7 @@ import {
   type LineChange,
   type LogEntry,
   type PendingItem,
+  type Risk,
   type SectionDelta,
 } from './types.ts';
 

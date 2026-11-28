@@ -167,7 +167,7 @@ export interface LineChange {
 export interface SectionDelta<T> {
   readonly added: readonly T[];
   readonly removed: readonly T[];
-  readonly changed: readonly Array<{ readonly id: string; readonly before: T; readonly after: T }>;
+  readonly changed: ReadonlyArray<{ readonly id: string; readonly before: T; readonly after: T }>;
 }
 
 export interface HandoffDiff {

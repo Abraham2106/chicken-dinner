@@ -57,10 +57,16 @@ export interface RemoteEndpoint {
 
 const SEGMENT = /^[A-Za-z0-9_.-]+$/;
 
+// '.' y '..' pasarían el patrón pero la URL normalizada escaparía del
+// connector: la credencial del gateway se elige por la ruta del segmento.
+function safeSegment(value: string): boolean {
+  return SEGMENT.test(value) && value !== '.' && value !== '..';
+}
+
 export function resolveEndpoint(auth: RemoteAuth): RemoteEndpoint {
   if (auth.kind === 'gateway') {
-    if (!SEGMENT.test(auth.provider)) throw new HandoffError('invalid_option', 'provider inválido');
-    if (!SEGMENT.test(auth.connectionId)) throw new HandoffError('invalid_option', 'connectionId inválido');
+    if (!safeSegment(auth.provider)) throw new HandoffError('invalid_option', 'provider inválido');
+    if (!safeSegment(auth.connectionId)) throw new HandoffError('invalid_option', 'connectionId inválido');
     return {
       baseUrl: `${SPRITES_GATEWAY_BASE}/${auth.provider}/${auth.connectionId}`,
       headers: { 'content-type': 'application/json' },
@@ -90,7 +96,7 @@ export function createRemoteHandoffStore(options: RemoteHandoffStoreOptions): Ha
   const transport = options.transport ?? fetchTransport();
   const endpoint = resolveEndpoint(options.auth);
   const prefix = options.pathPrefix ?? 'handoffs';
-  if (!SEGMENT.test(prefix)) throw new HandoffError('invalid_option', 'pathPrefix inválido');
+  if (!safeSegment(prefix)) throw new HandoffError('invalid_option', 'pathPrefix inválido');
   const collection = `${endpoint.baseUrl}/${prefix}`;
 
   async function call(method: 'GET' | 'PUT', url: string, body?: string): Promise<HttpResponse> {

@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseHandoff, serializeHandoff } from './codec.ts';
-import { HandoffError, isHandoffError } from './errors.ts';
+import { HandoffError } from './errors.ts';
 import { assertHandoff } from './schema.ts';
 import { ID_PATTERN, SCHEMA_VERSION, type Handoff, type HandoffDraft } from './types.ts';
 
@@ -32,11 +32,12 @@ export function nodeFsStore(options: NodeFsStoreOptions): HandoffStore {
   return {
     name: options.name ?? 'fs',
     async read(id: string): Promise<Handoff> {
+      const path = fileOf(id);
       let text: string;
       try {
-        text = await readFile(fileOf(id), 'utf8');
+        text = await readFile(path, 'utf8');
       } catch (cause) {
-        const code = isHandoffError(cause) ? cause.code : (cause as NodeJS.ErrnoException).code;
+        const code = (cause as NodeJS.ErrnoException).code;
         if (code === 'ENOENT') throw new HandoffError('not_found', `no existe el relevo ${id}`, { cause });
         throw new HandoffError('io', `no se pudo leer el relevo ${id}`, { cause });
       }

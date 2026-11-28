@@ -100,10 +100,13 @@ export function toBrief(handoffValue: unknown, options: BriefOptions = {}): Brie
     throw new HandoffError('invalid_option', 'maxTokens debe ser un entero positivo');
   }
   const count = options.countTokens ?? estimateTokens;
+  // El presupuesto se mide sobre el texto realmente devuelto, incluido el
+  // salto de línea final: contar una cadena más corta permitía excederlo en 1.
+  const render = (rows: readonly string[]): string => `${rows.join('\n')}\n`;
   const lines = [...coreBriefLines(handoff)];
   const included: string[] = ['core'];
 
-  const coreTokens = count(lines.join('\n'));
+  const coreTokens = count(render(lines));
   if (coreTokens > budget) {
     throw new HandoffError('brief_budget', `el brief mínimo necesita ${coreTokens} tokens y el límite es ${budget}`);
   }
@@ -113,13 +116,13 @@ export function toBrief(handoffValue: unknown, options: BriefOptions = {}): Brie
     if (last !== undefined) {
       const candidate = `LAST ${last.at} ${briefSafe(last.text)}`;
       const withLog = [...lines, candidate];
-      if (count(withLog.join('\n')) <= budget) {
+      if (count(render(withLog)) <= budget) {
         lines.push(candidate);
         included.push('last_log');
       }
     }
   }
 
-  const text = `${lines.join('\n')}\n`;
+  const text = render(lines);
   return { text, tokens: count(text), budget, included };
 }
