@@ -1,0 +1,6 @@
+{
+  "name": "@chicken-dinner/proof-site-test",
+  "private": true,
+  "type": "module",
+  "main": "./index.ts"
+}

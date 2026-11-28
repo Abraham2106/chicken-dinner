@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/proof-site",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Genera las rutas /judge (60 s, 3 min, 10 min), /proof con los fallos reales y ESTADO.md desde un FACTS.json validado.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test packages/proof-site/test/",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/proof-site/tsconfig.json"
+  }
+}
