@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/ollama-cloud",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Cliente de Ollama Cloud sin dependencias de runtime: /api/chat y /api/generate en NDJSON, compatibilidad OpenAI, /api/tags, uso normalizado, prefijo estable para caché KV y router de un modelo por tarea.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/ollama-cloud/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/ollama-cloud/tsconfig.json"
+  }
+}
