@@ -1,0 +1,1 @@
+{"name":"@chicken-dinner/standing-host","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test \"packages/standing-host/test/**/*.test.ts\"","typecheck":"node toolchain/node_modules/typescript/bin/tsc -p packages/standing-host/tsconfig.json"}}
