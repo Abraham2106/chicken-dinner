@@ -1,0 +1,15 @@
+{
+  "name": "@chicken-dinner/context-meter",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Medición de tokens, porcentaje de ventana (regla del 40%), caché medida y costo por corrida con tabla de precios inyectada.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test \"packages/context-meter/test/**/*.test.ts\"",
+    "typecheck": "node C:/Users/solan/Documents/Personal/Startup/agente-accion-de-gracias/toolchain/node_modules/typescript/bin/tsc -p packages/context-meter/tsconfig.json"
+  }
+}
