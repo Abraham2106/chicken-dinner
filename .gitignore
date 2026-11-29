@@ -1,2 +1,4 @@
 # Contexto privado del proyecto (no se publica)
 docs/standing/standing-contexto.md
+/.standing-state/
+/standing.config.json

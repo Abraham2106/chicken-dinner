@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BondStore, DEFAULT_PARAMS } from '../../standing-core/src/index.ts';
-import { createMemoryContinuityPort, createMemoryInvitePort, createMemoryJournalPort, createMemoryPaymentsPort, createMemoryReasonerPort, createMemorySleepPort, createMemoryWorkerPort, type ContinuityPort, type JournalPort, type PaymentsPort, type WorkerPort } from '../../standing-ports/src/index.ts';
+import { createMemoryContinuityPort, createMemoryInvitePort, createMemoryJournalPort, createMemoryPaymentsPort, createMemoryReasonerPort, createMemorySleepPort, createMemoryWorkerPort, type ContinuityPort, type JournalPort, type JudgePort, type PaymentsPort, type WorkerPort } from '../../standing-ports/src/index.ts';
 import { createHost, createStandingFlow, createWallet, applyCorrections, runNight, wake, createSimulatedTransport } from '../src/index.ts';
 
 const hostAgent = { agentId: 'host-agent', ownerId: 'owner-A' };
 const visitor = { agentId: 'visitor-agent', ownerId: 'owner-B' };
 const serviceCatalog = { search: 'read', write: 'write', 'new-counterparty-check': 'read', 'injection-check': 'read' } as const;
 const params = { ...DEFAULT_PARAMS, eta0: 0.25, etaPlus: 0.5, tiers: [{ name: 'new', minW: 0, tools: 'read-only' }, { name: 'known', minW: 0.35, tools: 'direct' }] };
-function harness(input: { continuity?: ContinuityPort; workerItems?: readonly unknown[]; worker?: WorkerPort; journal?: JournalPort; payments?: PaymentsPort; policy?: typeof params } = {}) {
+function harness(input: { continuity?: ContinuityPort; workerItems?: readonly unknown[]; worker?: WorkerPort; journal?: JournalPort; payments?: PaymentsPort; policy?: typeof params; judge?: JudgePort } = {}) {
   const policy = input.policy ?? params;
   const store = new BondStore(policy);
   const invite = createMemoryInvitePort(Buffer.alloc(32, 7));
@@ -19,7 +19,7 @@ function harness(input: { continuity?: ContinuityPort; workerItems?: readonly un
   const reasoner = createMemoryReasonerPort();
   const records: Record<string, { r: number; failed: boolean; rationale: string }> = {};
   let current = new Date('2026-11-28T12:00:00.000Z');
-  const host = createHost({ hostAgent, params: policy, ports: { invite, continuity, judge: { async judge({ interactionId }) { const judgment = records[interactionId]; if (!judgment) throw new Error(`missing recorded judgment: ${interactionId}`); return { ...judgment, origin: 'seeded' as const }; } }, journal, worker, reasoner }, store, clock: () => new Date(current), continuityThreshold: 0.35, serviceCatalog });
+  const host = createHost({ hostAgent, params: policy, ports: { invite, continuity, judge: input.judge ?? { async judge({ interactionId }) { const judgment = records[interactionId]; if (!judgment) throw new Error(`missing recorded judgment: ${interactionId}`); return { ...judgment, origin: 'seeded' as const }; } }, journal, worker, reasoner }, store, clock: () => new Date(current), continuityThreshold: 0.35, serviceCatalog });
   return { store, invite, journal, payments, continuity, records, host, policy, tick() { current = new Date(current.getTime() + 1000); } };
 }
 async function issue(h: ReturnType<typeof harness>, service = 'search', agent = visitor) {
@@ -30,6 +30,20 @@ async function request(h: ReturnType<typeof harness>, id: string, text: string, 
   const actual = token ?? (await issue(h, service)).token;
   return h.host.handleRequest({ token: actual, visitor, service, requestText: text, interactionId: id, adopted: true });
 }
+
+test('H-035 el juez recibe el resultado saneado del worker', async () => {
+  let summary = '';
+  const h = harness({
+    workerItems: ['<b>un libro</b>'],
+    judge: { async judge(input) {
+      summary = input.resultSummary;
+      return { r: 0.8, failed: false, rationale: 'resultado aceptado', origin: 'simulated' };
+    } },
+  });
+  const trace = await request(h, 'judge-worker', 'busca libros');
+  assert.deepEqual(JSON.parse(summary), trace.result);
+  assert.ok(!summary.includes('<b>'));
+});
 
 test('T-03 invitation: valid runs, expired, wrong service and absent reject without creating relation or work', async () => {
   const h = harness();

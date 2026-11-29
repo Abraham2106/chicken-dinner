@@ -8,7 +8,7 @@ export class WorkerPermissionError extends Error {
 }
 export interface WorkerPort { run(input: { readonly service: string; readonly input: unknown; readonly permission: WorkerPermission; readonly catalog: ServiceCatalog }): Promise<WorkerResult> }
 function authorize(service: string, permission: WorkerPermission, catalog: ServiceCatalog): void {
-  const classification = catalog[service];
+  const classification = Object.hasOwn(catalog, service) ? catalog[service] : undefined;
   if (!classification) throw new WorkerPermissionError(`Servicio no catalogado: ${service}`);
   if (permission === 'read-only' && classification !== 'read') throw new WorkerPermissionError(`Denegado por nivel: ${service}`);
 }

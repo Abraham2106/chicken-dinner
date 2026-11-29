@@ -2,7 +2,7 @@ import { applyRule, BondStore, decidePayment, describeChange, spendCap, type Age
 import type { JournalPort, PaymentsPort } from '../../standing-ports/src/index.ts';
 
 export interface WalletParams extends RuleParams { cap: SpendCap }
-export interface WalletConfig { payerAgent: AgentRef; params: WalletParams; payments: PaymentsPort; store: BondStore; journal: JournalPort; snapshot?: WalletSnapshot }
+export interface WalletConfig { payerAgent: AgentRef; params: WalletParams; payments: PaymentsPort; store: BondStore; journal: JournalPort; snapshot?: WalletSnapshot; clock?: () => Date }
 export interface WalletLearning { id: string; at: string; counterparty: AgentRef; adopted: 0 | 1; outcome: number; failed: 0 | 1; origin: BondEvent['origin']; cause: string }
 export interface ApprovedPurchase { counterparty: AgentRef; interactionId: string; amountUsd: number; approvalRef: string }
 export interface WalletSnapshot { approvedPurchases: readonly ApprovedPurchase[]; approvalRequired?: readonly AgentRef[] }
@@ -24,7 +24,7 @@ export function createWallet(config: WalletConfig) {
       if (overInvitationCap) return { decision: 'rejected' as const, reason: `supera el tope de invitación USD ${input.invitationCapUsd}`, ref: `rejected:${input.interactionId}`, origin: 'simulated' as const };
       if (decision.decision === 'auto' && !forcedByContinuity) {
         const automatic = await payments.recordAutoPayment({ counterparty: `${input.counterparty.ownerId}/${input.counterparty.agentId}`, amountUsd: input.amountUsd, reason: `dentro del tope aprendido y de invitación; interactionId=${input.interactionId}` });
-        const at = new Date().toISOString();
+        const at = (config.clock?.() ?? new Date()).toISOString();
         await journal.append({ at, text: `Pago automático registrado: USD ${input.amountUsd.toFixed(2)} con ${input.counterparty.ownerId}/${input.counterparty.agentId}, referencia ${automatic.ref}; etiqueta [simulado]`, origin: 'simulated', cause: `pago automático interactionId=${input.interactionId}`, bond: store.get(payerAgent, input.counterparty)?.key ?? `${relationKey(payerAgent)}->${key}` });
         return { decision: 'recorded' as const, ...automatic };
       }
