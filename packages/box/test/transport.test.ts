@@ -17,7 +17,7 @@ describe('resolveBases', () => {
   it('gateway: rutas de Sprites para API y upload, sin Authorization', () => {
     const bases = resolveBases({ kind: 'gateway', connectionId: 'conn-42' });
     assert.equal(bases.apiBase, `${SPRITES_GATEWAY_BASE}/conn-42/2.0`);
-    assert.equal(bases.uploadBase, `${SPRITES_GATEWAY_BASE}/conn-42/api/2.0`);
+    assert.equal(bases.uploadBase, `${SPRITES_GATEWAY_BASE}/conn-42/upload`);
     assert.equal(bases.headers['authorization'], undefined);
   });
 

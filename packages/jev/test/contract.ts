@@ -102,7 +102,7 @@ export function runJevContract(label: string, make: JevFixtureFactory): void {
       assert.ok(endpoint.baseUrl.length > 0);
       assert.ok(new URL(recorded.url).href.startsWith(endpoint.baseUrl));
       assert.ok(endpoint.systemOnePath.endsWith('/v1/systemone'));
-      assert.ok(endpoint.gatewaySystemOnePath.endsWith('/v1/systemone') || endpoint.gatewaySystemOnePath.endsWith('/api/v1/systemone'));
+      assert.ok(endpoint.gatewaySystemOnePath.endsWith('/v1/systemone'));
       assert.ok(endpoint.modelsPath === null || endpoint.modelsPath.endsWith('/v1/models'));
     }));
 

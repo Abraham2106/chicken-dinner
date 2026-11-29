@@ -153,21 +153,21 @@ describe('detalles del transporte y diagnósticos', () => {
     }
   });
 
-  it('gateway de Sprites para openrouter usa /api/v1/systemone sin Authorization', async () => {
+  it('gateway de Sprites para openrouter usa /v1/systemone (sin /api) y sin Authorization', async () => {
     const server = await startFakeJevServer({ systemOne: systemOneReply });
     try {
       const { client, observed } = await gatewayFixture('openrouter', 'conn-1', server);
       await client.systemOne({ model: 'jev-latest', state: { caso: 'gateway' }, questions: PREGUNTA_CHOICE });
-      assert.equal(observed[0]?.url, `${SPRITES_GATEWAY_BASE}/openrouter/conn-1/api/v1/systemone`);
+      assert.equal(observed[0]?.url, `${SPRITES_GATEWAY_BASE}/openrouter/conn-1/v1/systemone`);
       assert.equal(observed[0]?.headers['authorization'], undefined);
       assert.equal(server.requests[0]?.headers['authorization'], undefined);
-      assert.ok(server.requests[0]?.path.endsWith('/api/v1/systemone'));
+      assert.ok(server.requests[0]?.path.endsWith('/openrouter/conn-1/v1/systemone'));
     } finally {
       await server.close();
     }
   });
 
-  it('recordingTransport comprueba el path /api/v1/systemone del gateway openrouter', async () => {
+  it('recordingTransport comprueba el path /v1/systemone del gateway openrouter', async () => {
     const captured = recordingTransport(async (request) => {
       const body = JSON.parse(request.body ?? '{}') as unknown;
       return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(defaultSystemOneBody(body)) };
@@ -179,9 +179,9 @@ describe('detalles del transporte y diagnósticos', () => {
     });
     const response = await client.systemOne({ model: 'jev-latest', state: {}, questions: PREGUNTA_CHOICE });
     assert.equal(response.answers['q']?.kind, 'choice');
-    assert.equal(client.endpoint.gatewaySystemOnePath, '/api/v1/systemone');
-    assert.equal(new URL(captured.requests[0]?.url ?? '').pathname, '/v1/gateway/openrouter/conn-1/api/v1/systemone');
-    assert.equal(captured.requests[0]?.path, '/v1/gateway/openrouter/conn-1/api/v1/systemone');
+    assert.equal(client.endpoint.gatewaySystemOnePath, '/v1/systemone');
+    assert.equal(new URL(captured.requests[0]?.url ?? '').pathname, '/v1/gateway/openrouter/conn-1/v1/systemone');
+    assert.equal(captured.requests[0]?.path, '/v1/gateway/openrouter/conn-1/v1/systemone');
     assert.equal(captured.requests[0]?.headers['authorization'], undefined);
   });
 

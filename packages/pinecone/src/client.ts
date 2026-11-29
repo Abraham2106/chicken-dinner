@@ -201,7 +201,7 @@ export function createPineconeClient(options: PineconeClientOptions): PineconeCl
         info = await describeIndex(wanted.name);
         assertSchemaCompatible(info, wanted);
         const ready = await waitReady(wanted.name, info);
-        caller.setIndexHost(ready.host);
+        caller.setIndexHost(ready.host, ready.name);
         return ready;
       }
       const createdInfo = parseIndexInfo(created);
@@ -211,7 +211,7 @@ export function createPineconeClient(options: PineconeClientOptions): PineconeCl
     }
     assertSchemaCompatible(info, wanted);
     const ready = await waitReady(wanted.name, info);
-    caller.setIndexHost(ready.host);
+    caller.setIndexHost(ready.host, ready.name);
     return ready;
   }
 
@@ -496,7 +496,7 @@ export function createPineconeClient(options: PineconeClientOptions): PineconeCl
     useIndex: async (target: IndexInfo | string) => {
       const info = typeof target === 'string' ? await describeIndex(target) : target;
       assertSchemaCompatible(info, specOf());
-      caller.setIndexHost(info.host);
+      caller.setIndexHost(info.host, info.name);
       return info;
     },
     upsert,

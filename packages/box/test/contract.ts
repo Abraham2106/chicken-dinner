@@ -172,7 +172,8 @@ export function describeBoxContract(mode: 'token' | 'gateway'): void {
       assert.equal(upload.attributes['content_created_at'], '2019-05-06T07:08:09.000Z');
       assert.equal(upload.attributes['content_modified_at'], '2018-01-01T00:00:00.000Z');
       assert.equal(textOf(upload.bytes), 'contenido nuevo');
-      assert.match(upload.path, /\/api\/2\.0\/files\/content$/);
+      // El conector Box del gateway sube por /upload (comprobado en vivo el 28 nov 2026).
+      assert.match(upload.path, mode === 'gateway' ? /\/gateway\/box\/conn-42\/upload\/files\/content$/ : /\/api\/2\.0\/files\/content$/);
     });
 
     it('nunca convierte un error de la API en ausencia de datos', async () => {

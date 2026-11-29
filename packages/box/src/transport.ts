@@ -55,7 +55,9 @@ export function resolveBases(auth: BoxAuth, overrides: BoxBaseOverrides = {}): B
     const base = `${SPRITES_GATEWAY_BASE}/${auth.connectionId}`;
     return {
       apiBase: overrides.apiBase ?? `${base}/2.0`,
-      uploadBase: overrides.uploadBase ?? `${base}/api/2.0`,
+      // Ruta de subida del conector Box (usage_snippet de /v1/gateway/list,
+      // comprobado en vivo el 28 nov 2026): /upload/files/content, no /api/2.0.
+      uploadBase: overrides.uploadBase ?? `${base}/upload`,
       headers: {},
     };
   }

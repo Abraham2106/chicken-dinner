@@ -158,7 +158,6 @@ node toolchain/node_modules/typescript/bin/tsc -p packages/pinecone/tsconfig.jso
 
 ## Trabajo pendiente para el bulk
 
-- Verificar en vivo la ruta del connector Pinecone en el gateway (`/v1/gateway/pinecone/<connection_id>/...`) y la forma de alcanzar la data plane por host; ajustar `dataPrefix`/`baseUrl` si el conector usa otra convención.
 - Concurrencia controlada de upserts y búsquedas con límite de velocidad compartido y ledger de uso/costo por `run_id`.
 - Reintentos selectivos de operaciones **sin embedding** (los reintentos que embedan texto se facturan de nuevo, según la documentación).
 - Borrado por filtro, actualización parcial de documentos, backups/restores y namespace aliases.
@@ -168,7 +167,8 @@ node toolchain/node_modules/typescript/bin/tsc -p packages/pinecone/tsconfig.jso
 
 ## Supuestos no verificados contra la API real
 
-- La segmentación `/control`, `/inference` y `/data/<host>` bajo el conector del gateway es una convención de este paquete, no una forma confirmada en vivo; se puede sustituir con `baseUrl`/`dataPrefix` o con un transporte propio.
+- **Verificado en vivo (28 nov 2026):** el plano de control va en la raíz del conector (`<conector>/indexes`) y la data plane por nombre de índice (`<conector>/indexes/<nombre>/...`). Las rutas `/control`, `/inference` y `/data/<host>` responden 403. El modo gateway exige el nombre del índice (`indexName`, o `ensureIndex`/`useIndex`).
+- **Sin verificar todavía:** que el conector acepte `/embed`, `/rerank` en la raíz y las rutas `namespaces/<ns>/documents/{upsert,search,fetch}` de la API 2026-07. El snippet del conector solo muestra `/indexes` y `/indexes/<nombre>/vectors/fetch`.
 - La versión se fija en `2026-07`; no se hace negociación automática de versiones.
 - El servidor falso calcula relevancia con solapamiento de tokens e IDF simplificado: valida el protocolo, no la calidad del ranking de Pinecone.
 - Se asume `rank_fields: ['text']` para el rerank porque los documentos enviados al inference endpoint llevan un campo `text` con el contenido.

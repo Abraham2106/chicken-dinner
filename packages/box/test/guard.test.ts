@@ -45,8 +45,9 @@ describe('guardRequest', () => {
   });
 
   it('bloquea la subida por gateway aunque lleve query string', () => {
-    const url = 'https://api.sprites.dev/v1/gateway/box/conn-42/api/2.0/files/123/content?x=1';
+    const url = 'https://api.sprites.dev/v1/gateway/box/conn-42/upload/files/123/content?x=1';
     assert.throws(() => guardRequest('POST', url), BoxForbiddenWrite);
+    assert.doesNotThrow(() => guardRequest('POST', 'https://api.sprites.dev/v1/gateway/box/conn-42/upload/files/content'));
   });
 
   it('rechaza URLs inválidas con BoxError tipado', () => {

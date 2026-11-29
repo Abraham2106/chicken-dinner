@@ -311,7 +311,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, state: FakeBoxS
     return;
   }
 
-  match = /\/api\/2\.0\/files\/content\/?$/.exec(pathname);
+  // Directo: upload.box.com/api/2.0. Gateway de Sprites: <conector>/upload.
+  match = /(?:\/api\/2\.0|\/gateway\/box\/[^/]+\/upload)\/files\/content\/?$/.exec(pathname);
   if (match !== null && method === 'POST') {
     let parsed: ReturnType<typeof parseMultipart>;
     try {
@@ -346,7 +347,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, state: FakeBoxS
     return;
   }
 
-  match = /\/api\/2\.0\/files\/([^/]+)\/content\/?$/.exec(pathname);
+  match = /(?:\/api\/2\.0|\/gateway\/box\/[^/]+\/upload)\/files\/([^/]+)\/content\/?$/.exec(pathname);
   if (match !== null && method === 'POST') {
     sendJson(res, 201, { total_count: 1, entries: [] });
     return;
@@ -405,7 +406,7 @@ export function createTestClient(server: FakeBoxServer, auth: BoxAuth = { kind: 
   return createBoxClient({
     auth,
     apiBase: `${prefix}/2.0`,
-    uploadBase: `${prefix}/api/2.0`,
+    uploadBase: auth.kind === 'gateway' ? `${prefix}/upload` : `${prefix}/api/2.0`,
   });
 }
 

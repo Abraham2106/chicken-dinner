@@ -193,9 +193,10 @@ export async function startFakePinecone(options: FakePineconeOptions = {}): Prom
   function route(path: string): { mode: AuthMode; route: string } {
     if (path.startsWith(`${gatewayPrefix}/`)) {
       const rest = path.slice(gatewayPrefix.length);
-      if (rest.startsWith('/control/')) return { mode: 'gateway', route: rest.slice('/control'.length) };
-      if (rest.startsWith('/inference/')) return { mode: 'gateway', route: rest.slice('/inference'.length) };
-      if (rest.startsWith('/data/')) return { mode: 'gateway', route: rest.slice('/data'.length).replace(/^\/[^/]+/, '') };
+      // Forma del conector real (comprobada el 28 nov 2026): control e inference
+      // en la raíz; la data plane va bajo /indexes/<nombre>/...
+      const data = /^\/indexes\/[^/]+(\/.+)$/.exec(rest);
+      if (data?.[1] !== undefined) return { mode: 'gateway', route: data[1] };
       return { mode: 'gateway', route: rest };
     }
     return { mode: 'token', route: path };

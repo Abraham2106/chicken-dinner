@@ -82,10 +82,14 @@ describe('transporte y endpoints', () => {
   it('compone las tres planes en modo gateway y rechaza connectionId inválido', () => {
     const auth = { kind: 'gateway', connectionId: 'conn_1', baseUrl: 'http://127.0.0.1:3/gw' } as const;
     assert.equal(gatewayBase(auth), 'http://127.0.0.1:3/gw');
-    assert.equal(endpointFor(auth, 'control', null).baseUrl, 'http://127.0.0.1:3/gw/control');
-    assert.equal(endpointFor(auth, 'inference', null).baseUrl, 'http://127.0.0.1:3/gw/inference');
-    assert.equal(endpointFor(auth, 'data', '127.0.0.1:8080').baseUrl, 'http://127.0.0.1:3/gw/data/127.0.0.1%3A8080');
-    assert.equal(endpointFor(auth, 'data', 'x').headers['api-key'], undefined);
+    // Forma real del conector: control e inference en la raíz; datos por nombre de índice.
+    assert.equal(endpointFor(auth, 'control', null).baseUrl, 'http://127.0.0.1:3/gw');
+    assert.equal(endpointFor(auth, 'inference', null).baseUrl, 'http://127.0.0.1:3/gw');
+    assert.equal(endpointFor(auth, 'data', 'demo.svc.pinecone.io', 'demo').baseUrl, 'http://127.0.0.1:3/gw/indexes/demo');
+    assert.equal(buildUrl(endpointFor(auth, 'control', null), '/indexes', undefined), 'http://127.0.0.1:3/gw/indexes');
+    assert.equal(endpointFor(auth, 'data', 'x', 'demo').headers['api-key'], undefined);
+    assert.throws(() => endpointFor(auth, 'data', 'demo.svc.pinecone.io'), (error: unknown) => isPineconeError(error, 'invalid_option'));
+    assert.throws(() => endpointFor(auth, 'data', 'x', '../mal'), (error: unknown) => isPineconeError(error, 'invalid_option'));
     assert.throws(
       () => gatewayBase({ kind: 'gateway', connectionId: '../mal' }),
       (error: unknown) => isPineconeError(error, 'invalid_option'),
@@ -102,7 +106,8 @@ describe('transporte y endpoints', () => {
       });
       const client = createPineconeClient(clientOptionsFor(server, 'gateway', conCredencial));
       await assert.rejects(client.listIndexes(), (error: unknown) => isPineconeError(error, 'auth'));
-      assert.equal(server.requests.at(-1)?.path.includes('/control/indexes'), true);
+      assert.equal(server.requests.at(-1)?.path.endsWith('/indexes'), true);
+      assert.equal(server.requests.at(-1)?.path.includes('/control'), false);
     } finally {
       await server.close();
     }

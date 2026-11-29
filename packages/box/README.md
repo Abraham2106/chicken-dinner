@@ -141,7 +141,7 @@ No se hace red real: el servidor falso escucha en `127.0.0.1` y reproduce las ru
 
 ## Supuestos no verificados contra la API real
 
-- **Prefijos del gateway para Box.** La documentación de Sprites dice que el path detrás de `<connection_id>` se reenvía, pero no publica los sufijos exactos para elegir `api.box.com` frente a `upload.box.com`. Se usan `/2.0` y `/api/2.0`, como ya hace `packages/blob/src/adapter-box.ts`; verificar en el dashboard del connector (API Usage / Gateway Playground).
+- **Prefijos del gateway para Box (verificado el 28 nov 2026).** La API va por `<conector>/2.0`: `GET /2.0/folders/0` responde 200. Las subidas van por `<conector>/upload/files/content`, según el `usage_snippet` del conector, y `/folders/0` sin `/2.0` responde 403. Falta todavía una subida real. `packages/blob/src/adapter-box.ts` sigue usando `/api/2.0` para subir por gateway y tiene el mismo error; ese paquete está fuera del recorrido de Standing.
 - **Redacción del plan gratis.** La página oficial afirma "10 GB, 250 MB por archivo, 1 versión" y que el historial de versiones es de pago, pero no dice literalmente "sobrescribir borra". La equiparación sobreescritura ≈ borrado es una inferencia de esas afirmaciones y de la nota "Versions are only tracked by Box users with premium accounts".
 - **Descarga.** `fetch` sigue redirecciones por defecto, así que el cliente espera bytes en un `200`. Box documenta un `302` a `dl.boxcloud.com` (URL de caducidad corta) y un `202` con `Retry-After` si el archivo aún no está listo; este último se surfaea como `BoxHttpError`, sin reintento automático.
 - **Metadatos.** La referencia documenta `404 instance_not_found` cuando la plantilla no está aplicada. Que `GET /files/{id}/metadata` devuelva `entries: []` cuando no hay ninguna instancia es una inferencia razonable, no una frase literal de la documentación. La respuesta de una instancia se documenta como `201` (inusual para GET) y el cliente acepta cualquier 2xx.
@@ -155,4 +155,4 @@ No se hace red real: el servidor falso escucha en `127.0.0.1` y reproduce las ru
 - Reintento de descargas ante `202 Retry-After`, con límite y `AbortSignal`.
 - Escritura de metadatos (crear/actualizar instancias) siguiendo el mismo guardia de política; hoy el módulo es solo de lectura de metadatos.
 - Subida por partes (chunked upload) para archivos grandes; fuera del alcance del plan gratis (250 MB por archivo).
-- Verificar los sufijos del gateway y el comportamiento real de overwrite con un connector Box real.
+- Verificar una subida real por `/upload/files/content` y el comportamiento real de overwrite con el conector Box.

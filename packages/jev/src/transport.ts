@@ -35,8 +35,10 @@ export const JEV_ENDPOINTS: Readonly<Record<KnownProvider, EndpointInfo>> = {
     baseUrl: 'https://openrouter.ai/api',
     systemOnePath: '/v1/systemone',
     modelsPath: '/v1/models',
-    gatewaySystemOnePath: '/api/v1/systemone',
-    gatewayModelsPath: '/api/v1/models',
+    // El conector openrouter del gateway apunta ya a https://openrouter.ai/api:
+    // /v1/models → 200 y /api/v1/models → 404 (comprobado el 28 nov 2026).
+    gatewaySystemOnePath: '/v1/systemone',
+    gatewayModelsPath: '/v1/models',
   },
   ollama: {
     provider: 'ollama',
@@ -154,7 +156,7 @@ export function resolveEndpoint(
 export type EndpointKind = 'systemOne' | 'models';
 
 // La ruta cambia según el modo: tras el gateway va el path completo del proveedor
-// (por ejemplo /api/v1/systemone en OpenRouter); en directo va tras la base URL.
+// (en OpenRouter el conector ya incluye /api, así que va /v1/systemone); en directo va tras la base URL.
 export function endpointUrl(endpoint: EndpointInfo, auth: JevAuth, kind: EndpointKind): string {
   const path = auth.kind === 'gateway'
     ? (kind === 'systemOne' ? endpoint.gatewaySystemOnePath : endpoint.gatewayModelsPath)

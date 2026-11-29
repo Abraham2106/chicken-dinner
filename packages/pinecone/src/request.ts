@@ -5,9 +5,13 @@
 //   https://docs.fly.io/sprites/concepts/connectors
 //   https://docs.pinecone.io/reference/api/authentication
 //
-// La segmentación `/control`, `/inference` y `/data/<host>` bajo el conector es
-// una convención de este módulo (no una forma verificada en vivo); se puede
-// cambiar con `baseUrl`/`dataPrefix` o sustituyendo el transporte.
+// Forma del conector Pinecone en el gateway, comprobada en vivo el 28 nov 2026
+// (usage_snippet de /v1/gateway/list y respuestas reales):
+//   control:  <conector>/indexes            (GET → 200)
+//   datos:    <conector>/indexes/<nombre>/... (el gateway resuelve el host)
+//   /control, /inference y /data/<host> → 403 "endpoint is not supported".
+// Inference (/embed, /rerank) va en la raíz del conector; esa ruta no está
+// confirmada en vivo todavía.
 
 import { PineconeError, assertStatus } from './errors.ts';
 import { canonicalHeaders, fetchTransport, type HttpMethod, type HttpRequest, type HttpResponse, type HttpTransport } from './http.ts';
@@ -43,13 +47,16 @@ export interface CallerOptions {
   readonly transport?: HttpTransport;
   readonly apiVersion?: string;
   readonly indexHost?: string;
+  readonly indexName?: string;
 }
 
 export interface ApiCaller {
   readonly mode: AuthMode;
   readonly apiVersion: string;
   readonly indexHost: string | null;
-  setIndexHost(host: string): void;
+  readonly indexName: string | null;
+  /** El nombre es obligatorio en modo gateway: la data plane va por /indexes/<nombre>. */
+  setIndexHost(host: string, name?: string): void;
   request(plane: Plane, path: string, options?: RequestOptions): Promise<HttpResponse>;
   json<T>(plane: Plane, path: string, options?: RequestOptions): Promise<T>;
 }
@@ -96,14 +103,14 @@ export function gatewayBase(auth: Extract<PineconeAuth, { kind: 'gateway' }>): s
   return base.replace(/\/+$/, '');
 }
 
-export function endpointFor(auth: PineconeAuth, plane: Plane, indexHost: string | null): Endpoint {
+export function endpointFor(auth: PineconeAuth, plane: Plane, indexHost: string | null, indexName: string | null = null): Endpoint {
   const version = { 'x-pinecone-api-version': API_VERSION, 'content-type': 'application/json' };
   if (auth.kind === 'gateway') {
     const base = gatewayBase(auth);
-    if (plane === 'control') return { plane, baseUrl: `${base}/control`, mode: 'gateway', headers: version };
-    if (plane === 'inference') return { plane, baseUrl: `${base}/inference`, mode: 'gateway', headers: version };
-    if (indexHost === null) throw new PineconeError('invalid_option', 'se necesita indexHost para la plane de datos');
-    return { plane, baseUrl: `${base}/data/${encodeURIComponent(indexHost)}`, mode: 'gateway', headers: version };
+    if (plane !== 'data') return { plane, baseUrl: base, mode: 'gateway', headers: version };
+    if (indexName === null) throw new PineconeError('invalid_option', 'el gateway necesita el nombre del índice para la plane de datos');
+    validateSegment(indexName, 'indexName');
+    return { plane, baseUrl: `${base}/indexes/${indexName}`, mode: 'gateway', headers: version };
   }
   if (auth.token === '') throw new PineconeError('invalid_option', 'el token no puede estar vacío');
   const headers = { ...version, 'api-key': auth.token };
@@ -148,9 +155,10 @@ export function createApiCaller(options: CallerOptions): ApiCaller {
   const transport = options.transport ?? fetchTransport();
   const apiVersion = options.apiVersion ?? API_VERSION;
   let host = options.indexHost === undefined ? null : normalizeIndexHost(options.indexHost);
+  let name: string | null = options.indexName ?? null;
 
   const request = async (plane: Plane, path: string, call: RequestOptions = {}): Promise<HttpResponse> => {
-    const endpoint = endpointFor(options.auth, plane, host);
+    const endpoint = endpointFor(options.auth, plane, host, name);
     const headers = canonicalHeaders(endpoint.headers);
     // Defensa en profundidad: en gateway nunca se reenvía una credencial.
     if (endpoint.mode === 'gateway' && (headers['authorization'] !== undefined || headers['api-key'] !== undefined)) {
@@ -175,7 +183,8 @@ export function createApiCaller(options: CallerOptions): ApiCaller {
     mode: options.auth.kind,
     apiVersion,
     get indexHost(): string | null { return host; },
-    setIndexHost(value: string): void { host = normalizeIndexHost(value); },
+    get indexName(): string | null { return name; },
+    setIndexHost(value: string, indexName?: string): void { host = normalizeIndexHost(value); if (indexName !== undefined) name = indexName; },
     request,
     async json<T>(plane: Plane, path: string, call: RequestOptions = {}): Promise<T> {
       const response = await request(plane, path, call);
