@@ -1,6 +1,6 @@
 # Estado de Standing
 
-Prototipo local sin red, al 28 nov 2026. Detalle completo en [audit/INFORME-FINAL.md](audit/INFORME-FINAL.md); registro de hallazgos en [audit/HALLAZGOS.md](audit/HALLAZGOS.md).
+El demo sin red y el anfitrión HTTP están verificados localmente. Las olas 2–4 añadieron el arranque por gateway y la consolidación al despertar. La activación desde `anfitrion-1` sigue pendiente. Véase [la entrega de olas 2–4](audit/entregas/olas-2-4.md), el [informe del prototipo](audit/INFORME-FINAL.md) y el [registro de hallazgos](audit/HALLAZGOS.md).
 
 ## Real (corre de verdad, sin red)
 
@@ -11,39 +11,37 @@ Prototipo local sin red, al 28 nov 2026. Detalle completo en [audit/INFORME-FINA
 | Niveles, tope sublineal con techo duro, decisión de pago | `standing-core/src/tiers.ts`, `cap.ts` | T-06, T-07; control `above-ceiling` del demo |
 | Exploración con semilla | `standing-core/src/explore.ts` | T-19 de frecuencia (5000 elecciones) |
 | Consolidación (olvido y poda) y diff de red | `standing-core/src/consolidate.ts`, `standing-host/src/night.ts` | T-16, T-17 |
-| Flujo de punta a punta: invitación HMAC, continuidad, nivel con catálogo, cap de invitación, pago antes del servicio, juicio, aprendizaje de los dos lazos y diario por cada cambio de W | `packages/standing-host/src/host.ts`, `wallet.ts` | 25 tests de standing-host |
+| Flujo de punta a punta: invitación HMAC, continuidad, nivel con catálogo, cap de invitación, pago simulado antes del servicio, juicio y diario | `packages/standing-host/src/host.ts`, `wallet.ts` | Suite de standing-host |
+| Anfitrión HTTP, invitación revocable en disco y persistencia de la interacción | `packages/standing-host/src/main.ts`, `runtime.ts`, `transport.ts` | Reinicio de proceso en loopback y prueba de clasificación de origen por socket |
+| Despertar y diff contra el checkpoint anterior | `packages/standing-host/src/sleep-cycle.ts` | Reloj manual, pausa de 8 h, arranque en frío simulado y peticiones concurrentes |
 | Correcciones humanas como eventos | `standing-host/src/corrections.ts` | T-15 |
 | Demo de 5 pasos y `/proof` estático con 6 controles negativos ejecutados | `packages/standing-demo/src/run.ts` | `node packages/standing-demo/src/run.ts` → exit 0 |
-| Tooling sin red | `toolchain/`, `scripts/run-all.mjs`, `loc.mjs`, `check-encoding.mjs` | 32/32 typecheck; 2179 tests (1 skip preexistente) |
+| Tooling sin red | `toolchain/`, `scripts/run-all.mjs`, `loc.mjs`, `check-encoding.mjs` | Salidas de los gates en la entrega |
 
 ## Sembrado
 
 - **Historia previa de la red:** eventos en `packages/standing-demo/fixtures/seed-events.json`, nunca pesos dibujados. Los W salen de la regla.
 - **Juicios de Jev del demo:** grabados en `fixtures/jev-recorded.json`. Si falta un juicio, el demo se detiene; no lo inventa.
 
-## Simulado (detrás de un puerto con un doble; nunca se llamó al servicio real)
+## Configuración de referencia y activación pendiente
 
 | Servicio | Puerto | Estado del adaptador |
 |---|---|---|
 | Link (pagos) | `PaymentsPort` | Adaptador sobre `link-payments`, probado solo con su fake. `test:true` se rotula simulado. Los pagos dentro del tope son un registro simulado por diseño (ADR-015) |
-| Pinecone (continuidad) | `ContinuityPort` | Adaptador probado con el fake; el demo compara palabras |
-| Jev (juicio) | `JudgePort` | Adaptador probado con el fake; la API no devuelve justificación textual (H-025) |
-| Box (diario) | `JournalPort` | Adaptador probado con el fake (un archivo por línea); la ruta del gateway real no está verificada (H-016) |
-| Apify (servicio) | `WorkerPort` | Adaptador probado con el fake; respeta el permiso del nivel |
-| Ollama Cloud (razonamiento) | `ReasonerPort` | Adaptador probado con un transporte fake |
-| Checkpoints de Sprite | `SleepPort` | Adaptador probado con el fake; índice persistido antes del checkpoint |
-| Comunicación entre Sprites de dos cuentas | transporte de `standing-host` | En proceso y HTTP en 127.0.0.1, rotulado simulado (H-030) |
+| Pinecone (continuidad) | `ContinuityPort` | `double` en el ejemplo. Modo gateway implementado. Faltan rutas de documentos y prueba de continuidad en vivo |
+| Jev (juicio) | `JudgePort` | `double` en el ejemplo. Falta confirmar `/v1/systemone` por OpenRouter. H-025 sigue abierto |
+| Box (diario) | `JournalPort` | `double` en el ejemplo. La ruta de subida usa `/upload/files/content`. Falta comprobar escritura desde Standing |
+| Apify (servicio) | `WorkerPort` | `double` en el ejemplo. El modo gateway usa un crawler de una página, con URL fijada por configuración |
+| Ollama Cloud (razonamiento) | `ReasonerPort` | `double` en el ejemplo. El modo gateway admite el modelo configurado |
+| Checkpoints de Sprite | `SleepPort` | `double` en el ejemplo. El modo real usa `sprite-env`. Faltan T-18 y T-32 en vivo |
+| Comunicación HTTP | transporte de `standing-host` | El socket distingue red de loopback. Faltan el despliegue público de la cuenta A y T-01 entre cuentas |
 
 ## Falta
 
-- Conectar los adaptadores a los servicios reales por el gateway de Sprites:
+- Validar los adaptadores desde el Sprite y habilitar los que pasen:
   - FR-19, T-01 y T-02: tres Sprites de dos cuentas y Link real.
   - T-13 y T-14: Jev y Box en vivo.
   - NFR-03, NFR-04 y NFR-10: sueño, costo y despertar en frío en Fly.
-- Arreglos propuestos y sin aplicar:
-  - **H-049:** usar `Object.hasOwn` al leer el catálogo de servicios.
-  - **H-035:** que el juez evalúe el resultado saneado del worker, no el texto del reasoner.
-  - **H-064:** normalizar las rutas en `check-encoding`.
 - Calibrar los parámetros (PA-03) y elegir el servicio concreto del demo (PA-01).
 - Usar la exploración (`chooseCounterparty`) en el recorrido real (FR-14).
 - Entregables humanos del hackatón (FR-21): repo público, post con @flydotio y formulario.
