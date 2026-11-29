@@ -106,7 +106,9 @@ export function createApifyClient(options: ApifyClientOptions): ApifyClient {
     const id = requireId(actorId, 'actorId');
     const response = await request(
       'POST',
-      `/v2/actors/${encodeURIComponent(id)}/runs`,
+      // La API usa "usuario~actor" en la ruta; un "/" codificado como %2F da 403
+      // en el gateway de Sprites (comprobado el 29 nov 2026).
+      `/v2/actors/${encodeURIComponent(id.replace('/', '~'))}/runs`,
       {
         waitForFinish: requireWaitForFinish(options.waitForFinish),
         timeout: requirePositiveNumber(options.timeoutSecs, 'timeoutSecs'),

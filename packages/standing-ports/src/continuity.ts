@@ -1,4 +1,5 @@
-import type { PineconeClient } from '../../pinecone/src/index.ts';
+import { createHash } from 'node:crypto';
+import type { PineconeClient, RecordsClient } from '../../pinecone/src/index.ts';
 import type { Origin } from './invite.ts';
 export interface ContinuityResult { readonly similarity:number; readonly flagged:boolean; readonly comparedTo:readonly string[]; readonly origin:Origin }
 export interface ContinuityPort { remember(relation:string,requestText:string,id:string):Promise<void>; check(relation:string,requestText:string,threshold:number,knownIds?:readonly string[]):Promise<ContinuityResult> }
@@ -23,6 +24,36 @@ export function createPineconeContinuityAdapter(client: PineconeClient, indexNam
     async check(relation, text, threshold, knownIds) {
       await ensure();
       const { hits } = await client.search(text, { namespace: relation, mode: 'dense', topK: 100 });
+      const ids = hits.length > 0 ? hits.map((hit) => hit.id) : [...(knownIds ?? known.get(relation) ?? [])];
+      const similarity = hits[0]?.score ?? 0;
+      return { similarity, flagged: ids.length > 0 && similarity < threshold, comparedTo: ids, origin: 'real' };
+    },
+  };
+}
+
+// Adaptador sobre la API de records (2025-04), la que acepta el conector Pinecone
+// del gateway de Sprites. El adaptador de arriba usa la API de documents 2026-07,
+// que el conector rechaza con 403; sigue sirviendo en modo directo con token.
+// La relación ("dueño/agente->dueño/agente") contiene "/" y ">", así que el
+// namespace es un hash estable de la relación: sin colisiones y sin caracteres
+// que el gateway pueda rechazar en la ruta.
+export function relationNamespace(relation: string): string {
+  return `rel-${createHash('sha256').update(relation).digest('hex').slice(0, 40)}`;
+}
+export function createPineconeRecordsContinuityAdapter(client: RecordsClient): ContinuityPort {
+  const known = new Map<string, Set<string>>();
+  return {
+    async remember(relation, text, id) {
+      const report = await client.upsert([{ id, text }], { namespace: relationNamespace(relation) });
+      if (report.upsertedCount !== 1) throw new Error('Pinecone no confirmó el record');
+      const ids = known.get(relation) ?? new Set<string>();
+      ids.add(id);
+      known.set(relation, ids);
+    },
+    async check(relation, text, threshold, knownIds) {
+      const { hits } = await client.search(text, { namespace: relationNamespace(relation), topK: 100 });
+      // Pinecone indexa con retraso: si todavía no devuelve nada pero ya hay ids
+      // recordados, la petición se compara contra ellos y queda marcada (similitud 0).
       const ids = hits.length > 0 ? hits.map((hit) => hit.id) : [...(knownIds ?? known.get(relation) ?? [])];
       const similarity = hits[0]?.score ?? 0;
       return { similarity, flagged: ids.length > 0 && similarity < threshold, comparedTo: ids, origin: 'real' };

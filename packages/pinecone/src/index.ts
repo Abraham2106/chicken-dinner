@@ -91,3 +91,4 @@ export {
 export { rankPositions, rankedIds, reciprocalRankFusion } from './fusion.ts';
 export { embedTexts, parseUsage, rerankDocuments, type EmbedRequest, type RerankRequest } from './inference.ts';
 export { createPineconeClient, provenanceDocumentId as documentId, type PineconeClient, type PineconeClientOptions } from './client.ts';
+export { createRecordsClient, parseRecordsIndex, parseSearchHits, RECORDS_API_VERSION, RECORDS_TEXT_FIELD, type RecordHit, type RecordsClient, type RecordsClientOptions, type RecordsIndex } from './records.ts';

@@ -10,5 +10,6 @@ import './index.test.ts';
 import './inference.test.ts';
 import './namespace.test.ts';
 import './provenance.test.ts';
+import './records.test.ts';
 import './schema.test.ts';
 import './transport.test.ts';

@@ -47,6 +47,18 @@ test('parseo tolerante del listado y error ante salida desconocida', () => {
   );
 });
 
+test('listado JSON de sprite-env (formato real) omite Current y ordena', () => {
+  const out = '[{"id":"Current","create_time":"2026-11-29T02:29:26Z","is_auto":false},{"id":"v2","create_time":"2026-11-29T03:00:00Z","comment":"standing","is_auto":false},{"id":"v1","create_time":"2026-11-29T02:00:16Z","comment":"initial checkpoint","is_auto":false}]';
+  const items = parseCheckpointList(out);
+  assert.deepEqual(items.map((item) => item.id), ['v1', 'v2']);
+  assert.equal(items[1]?.comment, 'standing');
+  assert.equal(items[0]?.createdAt, '2026-11-29T02:00:16Z');
+  assert.deepEqual(parseCheckpointList('[{"id":"Current"}]'), []);
+  assert.throws(() => parseCheckpointList('[{"comment":"sin id"}]'), (error: unknown) => error instanceof CheckpointError && error.code === 'parse');
+  assert.throws(() => parseCheckpointList('[{"id":"../x"}]'), (error: unknown) => error instanceof CheckpointError);
+  assert.throws(() => parseCheckpointList('[roto'), (error: unknown) => error instanceof CheckpointError && error.code === 'parse');
+});
+
 test('fallo de la CLI se propaga como error tipado', async () => {
   const executor = createFakeCommandExecutor(() => ({ stdout: '', stderr: 'permission denied', exitCode: 1 }));
   const control = createCliControl({ executor });

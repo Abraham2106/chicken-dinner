@@ -13,7 +13,8 @@ export const CRAWLER_PAGE_CAP_MAX = 1000;
 export const CRAWLER_DEPTH_DEFAULT = 2;
 export const CRAWLER_DEPTH_MAX = 50;
 
-export type CrawlerType = 'playwright:adaptive' | 'playwright:firefox' | 'http';
+// Valores que acepta el Actor (respuesta 400 real del 29 nov 2026); 'cheerio' es el crawler HTTP barato.
+export type CrawlerType = 'playwright:adaptive' | 'playwright:firefox' | 'playwright:chrome' | 'cheerio' | 'jsdom';
 
 export interface WebsiteContentCrawlerInput {
   readonly startUrls: ReadonlyArray<{ readonly url: string }>;
@@ -43,7 +44,7 @@ export interface WebsiteContentCrawlerOptions {
   readonly useSitemaps?: boolean;
 }
 
-const CRAWLER_TYPES: readonly CrawlerType[] = ['playwright:adaptive', 'playwright:firefox', 'http'];
+const CRAWLER_TYPES: readonly CrawlerType[] = ['playwright:adaptive', 'playwright:firefox', 'playwright:chrome', 'cheerio', 'jsdom'];
 
 function invalid(message: string): never {
   throw new ApifyError('invalid_input', message);

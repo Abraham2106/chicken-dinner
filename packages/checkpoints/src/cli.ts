@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 
 import {
   CheckpointError,
+  assertValidCheckpointId,
   type CheckpointControl,
   type CheckpointInfo,
   type Command,
@@ -101,6 +102,10 @@ export function parseCheckpointList(output: string): readonly CheckpointInfo[] {
   const text = output.trim();
   if (text === '') throw new CheckpointError('unexpected_output', 'la CLI de checkpoints no devolvió salida');
   if (/^(no|sin)\s+(hay\s+)?checkpoints?\b/i.test(text)) return [];
+  // Dentro de un Sprite, `sprite-env checkpoints list` devuelve JSON (comprobado
+  // el 29 nov 2026): [{"id":"v1","create_time":"…","comment":"…","is_auto":false},
+  // {"id":"Current",…}]. "Current" es el estado vivo, no un checkpoint.
+  if (text.startsWith('[')) return parseCheckpointJson(text);
   const seen = new Set<string>();
   const items: CheckpointInfo[] = [];
   for (const line of text.split(/\r?\n/)) {
@@ -111,6 +116,33 @@ export function parseCheckpointList(output: string): readonly CheckpointInfo[] {
   }
   if (items.length === 0) {
     throw new CheckpointError('parse', `no se pudo interpretar el listado de checkpoints: ${text.slice(0, 200)}`);
+  }
+  items.sort((a, b) => checkpointOrder(a.id) - checkpointOrder(b.id) || a.id.localeCompare(b.id));
+  return items;
+}
+
+function parseCheckpointJson(text: string): readonly CheckpointInfo[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (cause) {
+    throw new CheckpointError('parse', `listado JSON de checkpoints inválido: ${text.slice(0, 200)}`, { cause });
+  }
+  if (!Array.isArray(raw)) throw new CheckpointError('parse', 'el listado JSON de checkpoints no es una lista');
+  const items: CheckpointInfo[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== 'object' || entry === null) throw new CheckpointError('parse', 'entrada de checkpoint inválida');
+    const item = entry as Record<string, unknown>;
+    if (typeof item['id'] !== 'string') throw new CheckpointError('parse', 'checkpoint sin id');
+    if (item['id'] === 'Current') continue;
+    assertValidCheckpointId(item['id']);
+    items.push({
+      id: item['id'],
+      comment: typeof item['comment'] === 'string' ? item['comment'] : null,
+      createdAt: typeof item['create_time'] === 'string' ? item['create_time'] : null,
+      automatic: item['is_auto'] === true,
+      raw: JSON.stringify(item),
+    });
   }
   items.sort((a, b) => checkpointOrder(a.id) - checkpointOrder(b.id) || a.id.localeCompare(b.id));
   return items;

@@ -2,11 +2,11 @@ import { createApifyClient } from '../../apify/src/index.ts';
 import { createBoxClient } from '../../box/src/index.ts';
 import { createJevClient } from '../../jev/src/index.ts';
 import { createClient as createOllamaClient } from '../../ollama-cloud/src/index.ts';
-import { createPineconeClient } from '../../pinecone/src/index.ts';
+import { createRecordsClient } from '../../pinecone/src/index.ts';
 import { listConnectors } from '../../sprites-gateway/src/index.ts';
 import {
   createApifyWorkerAdapter, createBoxJournalAdapter, createJevJudgeAdapter,
-  createOllamaReasonerAdapter, createPineconeContinuityAdapter,
+  createOllamaReasonerAdapter, createPineconeRecordsContinuityAdapter,
 } from '../../standing-ports/src/index.ts';
 import type { RealConnectors } from './config.ts';
 import type { HostPorts } from './host.ts';
@@ -24,8 +24,9 @@ export async function createGatewayPorts(real: RealConnectors, discover = listCo
   const auth = ({ connectionId }: { connectionId: string }) => ({ kind: 'gateway' as const, connectionId });
   const { continuity, judge, journal, worker, reasoner } = real;
   const ports: Partial<Omit<HostPorts, 'invite'>> = {};
-  if (continuity) ports.continuity = createPineconeContinuityAdapter(
-    createPineconeClient({ auth: auth(continuity), indexName: continuity.indexName }), continuity.indexName);
+  // El conector del gateway solo acepta la API de records (2025-04).
+  if (continuity) ports.continuity = createPineconeRecordsContinuityAdapter(
+    createRecordsClient({ auth: auth(continuity), indexName: continuity.indexName }));
   if (judge) ports.judge = createJevJudgeAdapter(
     createJevClient({ auth: auth(judge), provider: judge.provider, model: judge.model }), judge.model);
   if (journal) ports.journal = createBoxJournalAdapter(createBoxClient({ auth: auth(journal) }), journal.folderId);
@@ -34,7 +35,7 @@ export async function createGatewayPorts(real: RealConnectors, discover = listCo
     const adapter = createApifyWorkerAdapter(createApifyClient({ auth: auth(worker) }), worker.actors);
     ports.worker = { run: (input) => adapter.run({
       ...input,
-      input: { startUrls: [{ url: worker.startUrl }], maxCrawlPages: 1, maxResults: 1, crawlerType: 'http' },
+      input: { startUrls: [{ url: worker.startUrl }], maxCrawlPages: 1, maxResults: 1, crawlerType: 'cheerio' },
     }) };
   }
   return ports;

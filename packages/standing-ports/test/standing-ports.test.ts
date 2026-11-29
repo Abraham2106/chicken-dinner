@@ -10,6 +10,33 @@ import { createJevClient } from '../../jev/src/index.ts';
 import type { JevClient } from '../../jev/src/index.ts';
 import { JevError } from '../../jev/src/index.ts';
 import { startFakePinecone, clientOptionsFor } from '../../pinecone/src/testing.ts';
+import { createFakeRecordsTransport } from '../../pinecone/src/testing-records.ts';
+import { createRecordsClient } from '../../pinecone/src/index.ts';
+import { createPineconeRecordsContinuityAdapter, relationNamespace } from '../src/index.ts';
+
+test('Pinecone records adapter (API del gateway) cumple el contrato de continuidad', async () => {
+  const fake = createFakeRecordsTransport('standing-test', 0);
+  const client = createRecordsClient({ auth: { kind: 'gateway', connectionId: 'conn_1' }, indexName: 'standing-test', transport: fake.transport });
+  await continuityContract(() => createPineconeRecordsContinuityAdapter(client));
+  assert.equal(fake.state.namespaces.get(relationNamespace('r'))?.has('req-1'), true);
+});
+
+test('el namespace de una relación es estable, distinto por relación y sin "/" ni ">"', () => {
+  const a = relationNamespace('cuenta-b/billetera->cuenta-a/anfitrion-1');
+  assert.equal(a, relationNamespace('cuenta-b/billetera->cuenta-a/anfitrion-1'));
+  assert.notEqual(a, relationNamespace('cuenta-b/billetera->cuenta-a/anfitrion-2'));
+  assert.match(a, /^rel-[0-9a-f]{40}$/);
+});
+
+test('sin hits todavía pero con ids recordados, la continuidad se marca (indexado con retraso)', async () => {
+  const empty = { ensureIndex: async () => ({ name: 'i', host: 'h', ready: true, embedModel: 'm', textField: 'content' }),
+    upsert: async () => ({ upsertedCount: 1 }), search: async () => ({ hits: [] }) };
+  const port = createPineconeRecordsContinuityAdapter(empty);
+  await port.remember('r', 'texto', 'req-1');
+  const result = await port.check('r', 'otra cosa', 0.5);
+  assert.equal(result.flagged, true);
+  assert.deepEqual(result.comparedTo, ['req-1']);
+});
 import { createPineconeClient } from '../../pinecone/src/index.ts';
 import { createFakeBoxServer, createTestClient } from '../../box/src/testing.ts';
 import { createClient } from '../../ollama-cloud/src/index.ts';

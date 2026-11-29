@@ -26,7 +26,7 @@ describe('preset website-content-crawler', () => {
     const input = websiteContentCrawlerInput('https://example.com', {
       maxCrawlPages: CRAWLER_PAGE_CAP_MAX,
       maxCrawlDepth: 0,
-      crawlerType: 'http',
+      crawlerType: 'cheerio',
       includeUrlGlobs: ['**/docs/**'],
       excludeUrlGlobs: ['**/blog/**'],
       maxConcurrency: 5,
@@ -34,7 +34,7 @@ describe('preset website-content-crawler', () => {
     });
     assert.equal(input.maxCrawlPages, CRAWLER_PAGE_CAP_MAX);
     assert.equal(input.maxCrawlDepth, 0);
-    assert.equal(input.crawlerType, 'http');
+    assert.equal(input.crawlerType, 'cheerio');
     assert.deepEqual(input.includeUrlGlobs, ['**/docs/**']);
     assert.deepEqual(input.excludeUrlGlobs, ['**/blog/**']);
     assert.equal(input.maxConcurrency, 5);
@@ -53,7 +53,7 @@ describe('preset website-content-crawler', () => {
     assert.throws(() => websiteContentCrawlerInput(url, { maxCrawlPages: CRAWLER_PAGE_CAP_MAX + 1 }), (error: unknown) => isApifyError(error, 'invalid_input'));
     assert.throws(() => websiteContentCrawlerInput(url, { maxCrawlPages: 1.5 }), (error: unknown) => isApifyError(error, 'invalid_input'));
     assert.throws(() => websiteContentCrawlerInput(url, { maxCrawlDepth: 51 }), (error: unknown) => isApifyError(error, 'invalid_input'));
-    assert.throws(() => websiteContentCrawlerInput(url, { crawlerType: 'jsdom' as 'http' }), (error: unknown) => isApifyError(error, 'invalid_input'));
+    assert.throws(() => websiteContentCrawlerInput(url, { crawlerType: 'http' as 'cheerio' }), (error: unknown) => isApifyError(error, 'invalid_input'));
   });
 
   it('rechaza globs vacíos y concurrencia no entera', () => {

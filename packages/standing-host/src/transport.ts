@@ -68,7 +68,16 @@ export async function createHttpServer(host: Host, options: { port?: number; add
     } catch (error) {
       if (error instanceof RequestError) send(error.status, { error: error.message });
       else if (error instanceof SyntaxError) send(400, { error: 'invalid_json' });
-      else send(500, { error: 'request_failed' });
+      else {
+        // El cliente recibe un código genérico, pero la causa queda en el log del
+        // service: un 500 sin rastro escondía, por ejemplo, el 402 de un proveedor.
+        // Solo nombre, código y mensaje: los clientes no ponen credenciales en sus errores.
+        const detail = error instanceof Error
+          ? `${error.name}${'code' in error ? ` ${String((error as { code: unknown }).code)}` : ''}: ${error.message}`
+          : 'error desconocido';
+        console.error(`request_failed ${detail.slice(0, 500)}`);
+        send(500, { error: 'request_failed' });
+      }
     }
   });
   server.keepAliveTimeout = 0;

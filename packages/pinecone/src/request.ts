@@ -40,6 +40,8 @@ export interface RequestOptions {
   readonly body?: unknown;
   readonly query?: Readonly<Record<string, string | number | boolean>>;
   readonly signal?: AbortSignal;
+  /** Sustituye content-type (por ejemplo application/x-ndjson en records/upsert). */
+  readonly contentType?: string;
 }
 
 export interface CallerOptions {
@@ -165,6 +167,7 @@ export function createApiCaller(options: CallerOptions): ApiCaller {
       throw new PineconeError('invalid_option', 'el modo gateway no acepta cabeceras de autenticación');
     }
     headers['x-pinecone-api-version'] = apiVersion;
+    if (call.contentType !== undefined) headers['content-type'] = call.contentType;
     const body = serializeBody(call.body);
     const method = call.method ?? (body === undefined ? 'GET' : 'POST');
     const httpRequest: HttpRequest = {

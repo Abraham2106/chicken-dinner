@@ -166,6 +166,8 @@ export async function startFakeApify(options: FakeApifyOptions = {}): Promise<Fa
 
     const start = /^\/v2\/actors\/([^/]+)\/runs$/.exec(path);
     if (method === 'POST' && start) {
+      // Como el gateway real: el Actor va como "usuario~actor"; un "/" codificado da 403.
+      if (/%2F/i.test(start[1]!)) return json(res, 403, errorBody(403));
       let input: unknown = {};
       try {
         input = bodyText === '' ? {} : JSON.parse(bodyText) as unknown;
@@ -177,7 +179,7 @@ export async function startFakeApify(options: FakeApifyOptions = {}): Promise<Fa
       counter += 1;
       const run: StoredRun = {
         id: `run-${counter}`,
-        actId: decodeURIComponent(start[1]!),
+        actId: decodeURIComponent(start[1]!).replace('~', '/'),
         status: 'RUNNING',
         statusMessage: null,
         startedAt: NOW,
