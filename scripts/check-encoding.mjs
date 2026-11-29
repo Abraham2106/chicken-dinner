@@ -2,20 +2,22 @@
 // TypeScript, módulos JS, Markdown y JSON, excepto toolchain/. Uso: node scripts/check-encoding.mjs [archivo...]
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const extensions = new Set(['.ts', '.mjs', '.md', '.json']);
 const mojibake = /Ã[\u0080-¿]|Â[ -¿]|â€|â†|â€™/;
 const mojibakeExclusions = new Set(['scripts/check-encoding.mjs', 'scripts/check-encoding.test.mjs']);
+const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 export function hasMojibake(text) { return mojibake.test(text); }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
 let defaults;
 try {
-  defaults = execFileSync('git', ['-c', `safe.directory=${process.cwd().replaceAll('\\', '/')}`, 'ls-files', '-z'], { encoding: 'utf8' })
+  defaults = execFileSync('git', ['-c', `safe.directory=${resolve(repoRoot).replaceAll('\\', '/')}`, 'ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8' })
     .split('\0')
-    .filter((path) => path && !path.startsWith('toolchain/') && extensions.has(path.slice(path.lastIndexOf('.'))));
+    .filter((path) => path && !path.startsWith('toolchain/') && extensions.has(path.slice(path.lastIndexOf('.'))))
+    .map((path) => resolve(repoRoot, path));
 } catch (error) {
   console.error(`No se pudo obtener la lista de archivos versionados: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(2);
@@ -23,7 +25,7 @@ try {
 const files = (process.argv.length > 2 ? process.argv.slice(2) : defaults).filter((path) => existsSync(path));
 let bad = 0;
 for (const path of files) {
-  const normalizedPath = path.replaceAll('\\', '/');
+  const normalizedPath = relative(repoRoot, resolve(path)).replaceAll('\\', '/');
   const buffer = readFileSync(path);
   const problems = [];
   if (buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf) problems.push('BOM');
