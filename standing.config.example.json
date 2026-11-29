@@ -1,0 +1,18 @@
+{
+  "profile": "live",
+  "role": "host",
+  "agent": { "ownerId": "cuenta-a", "agentId": "anfitrion-libros" },
+  "stateDir": "./.standing-state",
+  "listen": { "port": 8080 },
+  "services": { "catalog-search": "read" },
+  "ports": {
+    "invite": "real",
+    "continuity": "double",
+    "judge": "double",
+    "journal": "double",
+    "worker": "double",
+    "reasoner": "double",
+    "payments": "double",
+    "sleep": "double"
+  }
+}

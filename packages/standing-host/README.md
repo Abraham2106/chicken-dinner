@@ -1,6 +1,6 @@
 # @chicken-dinner/standing-host
 
-Agente anfitrión Standing. Encadena las APIs públicas de `standing-core` y `standing-ports`; no importa adaptadores concretos ni abre conexiones por cuenta propia. El ejemplo de referencia usa los dobles de memoria y juicios grabados.
+Agente anfitrión Standing. El flujo usa las APIs públicas de `standing-core` y `standing-ports`. El punto de entrada `src/main.ts` ensambla el host y la billetera simulada o ejecuta el demo reproducible.
 
 ## Recorrido de una petición en 10 pasos
 
@@ -23,16 +23,47 @@ Cada lado usa su lazo saliente. El anfitrión consulta el lazo anfitrión → vi
 
 `runNight` debe ejecutarse antes de dormir o al despertar (SUP-08): un Sprite dormido no ejecuta procesos. Consolida por tiempo, poda y guarda el snapshot JSON en el puerto de sueño. `wake` compara el store actual con el snapshot más reciente.
 
-## Real / sembrado / simulado hoy
+## Host HTTP con servicios simulados
 
-- **Real:** las decisiones de regla, nivel, tope, saneamiento, consolidación y diff corren localmente usando `standing-core`.
-- **Sembrado:** los juicios grabados informan `origin: seeded`.
-- **Simulado:** transporte local y de dos agentes, pagos automáticos, e implementaciones en memoria de invitación, continuidad, worker, reasoner, diario y checkpoints. El transporte HTTP solo escucha en `127.0.0.1`, atiende `POST /request` y cierra cada respuesta. No conecta Sprites reales.
-- Las implementaciones reales disponibles en `standing-ports` requieren adaptadores y credenciales externas; este paquete no las configura ni afirma haberlas ejercitado. No realiza `fetch`.
+Desde la raíz del repo, copia `standing.config.example.json` a `standing.config.json` y ejecuta:
+
+```sh
+node packages/standing-host/src/main.ts serve --config standing.config.json
+node packages/standing-host/src/main.ts invite --config standing.config.json --agent cuenta-b/visitante --services catalog-search --cap 20 --days 7
+```
+
+Ejecuta `invite` desde una sesión privada. Emite la invitación por stdout para su entrega fuera de banda. El host escucha en el puerto configurado. `GET /health` comprueba disponibilidad y `POST /request` requiere una invitación Bearer. El límite es de 64 KiB por cuerpo y 60 peticiones por minuto por invitación autenticada durante la vida del proceso.
+
+Para enviar una petición con el rol billetera, usa una configuración como esta:
+
+```json
+{"profile":"live","role":"wallet","agent":{"ownerId":"cuenta-b","agentId":"visitante"},"hostUrl":"http://127.0.0.1:8080"}
+```
+
+Guarda la petición en un archivo JSON con `interactionId`, `service` y `requestText`. `amountUsd`, `requestedTool` y `adopted` son opcionales. Invoca `send --config wallet.json --request request.json` con la invitación por stdin. Para revocarla, invoca `revoke --config standing.config.json` en el host con la invitación por stdin. Para repetir el demo existente, usa una configuración `{"profile":"offline"}` y el comando `demo`.
+
+Usa un solo proceso `serve` por directorio de estado. El servidor confirma cada interacción después de publicar un snapshot que reúne lazos, billeteras simuladas, continuidad local, diario y respuesta. El mismo `interactionId` por visitante devuelve la respuesta guardada si coinciden la invitación y el contenido. Un cambio de contenido devuelve 409. Los archivos de invitación permiten emitir o revocar desde otro proceso mientras el host sigue activo.
+
+Las invitaciones en disco llevan `real`. `Responde` usa la dirección del socket y distingue red de loopback. El rótulo de una conexión de red no identifica la cuenta Fly del visitante. El demo offline conserva los juicios `seeded`. Cada anfitrión debe tener su propio directorio privado de estado.
+
+## Activación por puerto
+
+En `live`, activa un puerto a la vez en `ports` y configura su entrada en `connectors`. El arranque compara proveedor e ID con el gateway antes de aceptar peticiones.
+
+| Puerto | Configuración |
+|---|---|
+| `reasoner` | `connectors.ollama`, `ollama.model` |
+| `continuity` | `connectors.pinecone`, `pinecone.indexName` |
+| `journal` | `connectors.box`, `box.folderId` |
+| `judge` | `connectors[jev.provider]`, `jev.provider`, `jev.model` |
+| `worker` | `connectors.apify`, `apify.actors`, `apify.startUrl` HTTPS fijada por operador |
+| `sleep` | `ports.sleep: "real"`, ejecutado dentro del Sprite con `sprite-env` |
+
+Una interacción que falla después de iniciar operaciones externas queda pendiente de conciliación. Repetir el mismo identificador devuelve 409. Si falla la consolidación tras guardar su inicio, el host devuelve 503 hasta que se concilie el estado. El diario y los checkpoints pueden contener datos privados de la relación.
 
 ## Límites
 
-Los valores por defecto de niveles, continuidad y gasto son provisionales. La observación de adopción es explícita en el llamador del juicio. La persistencia de `BondStore` depende del host de la aplicación. La versión local no demuestra comunicación entre cuentas Fly ni pagos reales.
+Los valores de niveles, continuidad y gasto son provisionales. El llamador declara la adopción. Consulta el [estado de Standing](../../ESTADO.md) para ver qué activaciones cuentan con evidencia en vivo.
 
 ## Verificación
 
