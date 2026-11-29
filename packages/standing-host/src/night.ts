@@ -1,5 +1,5 @@
 import { BondStore, consolidate, diffNetworks, type NetworkDiff, type RuleParams } from '../../standing-core/src/index.ts';
-import type { JournalPort, SleepPort } from '../../standing-ports/src/index.ts';
+import type { JournalPort, SleepPort, SleepRecord } from '../../standing-ports/src/index.ts';
 
 export interface NightParams extends RuleParams { pruneThreshold: number }
 export interface NightConfig { store: BondStore; sleep: SleepPort; journal: JournalPort; now: () => Date; params: NightParams }
@@ -15,9 +15,8 @@ export async function runNight(config: NightConfig) {
   const checkpoint = await sleep.checkpoint(`standing-${config.now().toISOString()}`, JSON.stringify(store.snapshot()));
   return { changes, checkpoint };
 }
-export async function wake(input: { store: BondStore; sleep: SleepPort }): Promise<{ checkpointId?: string; diff: NetworkDiff }> {
-  const checkpoints = await input.sleep.list();
-  const last = checkpoints.at(-1);
+export async function wake(input: { store: BondStore; sleep: SleepPort; previous?: SleepRecord | null }): Promise<{ checkpointId?: string; diff: NetworkDiff }> {
+  const last = input.previous === undefined ? (await input.sleep.list()).at(-1) : input.previous;
   if (!last) return { diff: { added: input.store.list().map(({ key }) => key).sort(), removed: [], changed: [] } };
   const snapshot = JSON.parse(await input.sleep.read(last.id)) as Parameters<BondStore['restore']>[0];
   const before = new BondStore(input.store.ruleParams, snapshot).list();
