@@ -18,11 +18,37 @@ export function createSpriteSleepPort(stateDir: string): SleepPort {
   return createCheckpointSleepAdapter(manager, files, undefined, join(stateDir, 'snapshots'));
 }
 
+// Latido para detectar la suspensión de un Sprite. Medido en anfitrion-1 el
+// 29 nov 2026: durante la suspensión el proceso no corre (137 s sin latidos)
+// pero el reloj monotónico avanza igual que el de pared (diferencia de 4 ms),
+// así que la comparación de relojes de WakeGate nunca dispara. Lo que sí delata
+// la suspensión es el hueco entre latidos.
+export type Heartbeat = (beat: () => void) => () => void;
+export const DEFAULT_PAUSE_MS = 5_000;
+const intervalHeartbeat: Heartbeat = (beat) => {
+  const timer = setInterval(beat, 1_000);
+  timer.unref();
+  return () => clearInterval(timer);
+};
+
 export function createSleepCycle(options: {
   source?: ClockSource;
   previous?: SavedClock;
+  /** Por defecto, un setInterval de 1 s solo con el reloj del sistema; los tests lo inyectan. */
+  heartbeat?: Heartbeat;
+  pauseMs?: number;
 } = {}) {
   const source = options.source ?? systemClockSource;
+  const pauseMs = options.pauseMs ?? DEFAULT_PAUSE_MS;
+  const heartbeat = options.heartbeat ?? (options.source === undefined ? intervalHeartbeat : undefined);
+  let lastBeat = source.wallMs();
+  let paused = false;
+  const beat = () => {
+    const now = source.wallMs();
+    if (now - lastBeat > pauseMs) paused = true;
+    lastBeat = now;
+  };
+  const stopHeartbeat = heartbeat?.(beat);
   const gate = new WakeGate({ detector: new SleepDetector({ source }) });
   const previous = options.previous;
   const startup = previous && compareSnapshots({
@@ -36,9 +62,11 @@ export function createSleepCycle(options: {
       return { ...sample, monotonicNs: String(sample.monotonicNs), pid1StartTicks: String(sample.pid1StartTicks) };
     },
     needsConsolidation(): boolean {
+      if (heartbeat) beat();
       const decision = gate.check();
-      return coldWake || !decision.allowed;
+      return coldWake || paused || !decision.allowed;
     },
+    stop(): void { stopHeartbeat?.(); },
     async consolidate(config: NightConfig) {
       const last = (await config.sleep.list()).at(-1) ?? null;
       const night = await runNight(config);
@@ -53,6 +81,7 @@ export function createSleepCycle(options: {
     complete(finding: string) {
       if (gate.pendingQuestion) gate.reconcile([finding], source.wallMs());
       coldWake = false;
+      paused = false;
     },
   };
 }

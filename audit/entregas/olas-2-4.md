@@ -567,3 +567,43 @@ Exit: 0
 ```
 
 </details>
+
+## Activación en vivo en la cuenta A (29 nov 2026, orquestador)
+
+La CLI de Sprites falló en la sesión del agente, pero funciona desde la del orquestador. El anfitrión se desplegó desde `git archive` de `05a0b12`, sin `toolchain/` ni `audit/`, sin push. Después se subieron por `sprite file push` los archivos corregidos de `5221d97` y del commit de este registro.
+
+| Paso | Resultado |
+|---|---|
+| Sprite | `anfitrion-1` en la org `abraham-solano-parrales`: Node v24.22.1 y el demo offline con exit 0 dentro del Sprite |
+| Service | `sprite-env services create standing --http-port 8080`; `/health` responde 200 dentro del Sprite |
+| URL pública | `sprite config update --url-auth public` → `https://anfitrion-1-b6wbl.sprites.app`; `/health` responde 200 desde fuera de Fly |
+| Invitación válida (desde esta máquina) | 200; `Llega` = real y `Responde` = real (conexión de red) |
+| Firma alterada / sin token / 70 KB | 403 `invitation_rejected` / 401 `invitation_required` / 413 `request_too_large` |
+| T-01 entre cuentas | **No hecha**: falta la cuenta B |
+
+### Proveedores
+
+| Puerto | Estado | Evidencia y correcciones |
+|---|---|---|
+| reasoner → Ollama | **double** | El gateway responde `HTTP 402: Add usage credits or subscribe` (https://ollama.com/plans). Hace falta crédito en la cuenta de Ollama; es una acción humana |
+| continuity → Pinecone | **real** | El conector solo acepta la API de records 2025-04: `create-for-model` → 201, `records/.../upsert` (NDJSON) → 201 y `records/.../search` → 200. La API de documents 2026-07 da 403 y `POST /indexes` 2026-07 da 422. Nuevo `pinecone/src/records.ts` y `createPineconeRecordsContinuityAdapter`. Índice `standing-continuity` (llama-text-embed-v2). En vivo, una paráfrasis da similitud 0,60 y un pedido ajeno 0,07 |
+| journal → Box | **real** | Carpeta `standing-diario` (ID `442263358822`). La subida por `<conector>/upload/files/content` funciona y la lectura conserva acentos y "→" |
+| judge → Jev (OpenRouter) | **real** | `POST /v1/systemone` con `jev-latest` funciona (resuelve a `typesafe/jev-1.14-20261014`, USD 0,000013). `typesafe/jev-router` es el enrutador de chat y da 400 en systemone. Resultado: r=0,99, sin justificación textual (H-025 sigue abierto) |
+| worker → Apify | **real** | El ID del Actor va como `apify~website-content-crawler`: `%2F` daba 403. `crawlerType` válido: `cheerio` (no `http`). Un run de 1 página tardó 4 s; un servicio fuera del catálogo se rechaza |
+| sleep → checkpoints | **real** | `sprite-env checkpoints list` devuelve JSON (ahora se parsea y se omite `Current`). La creación y la lectura del snapshot funcionan |
+
+Una traza completa por la URL pública tarda entre 8 y 13 s. `origin` de la traza = `simulated`, porque el reasoner sigue en doble, y es lo correcto.
+
+### Sueño (T-18 y T-32)
+
+- **T-18:** con el Sprite en reposo, una sonda de un segundo dejó de correr durante 137 s (mismo `boot_id`): el Sprite se suspende. `sprite info` muestra `cold` unos 2 minutos después de la última petición.
+- **Hallazgo:** durante la suspensión, el reloj monotónico avanza igual que el de pared (diferencia de 4 ms). Por eso `WakeGate`, que compara relojes, nunca detectaba el despertar en un Sprite. **Corrección:** `createSleepCycle` usa un latido de 1 s y considera suspensión un hueco mayor de 5 s (`test/sleep-heartbeat.test.ts`).
+- **T-32 y consolidación:** tras 2,5 min en reposo, la primera petición despertó al Sprite (200 en 13,5 s). Disparó **una sola** consolidación aunque llegaron dos peticiones, creó el checkpoint `v5` y escribió en Box la línea de poda y "Consolidación al despertar, checkpoint v5" con el diff.
+
+### Abierto después de la activación
+
+- **Ollama:** crédito (acción humana).
+- **Cuenta B:** el Sprite `billetera`, Link y T-01.
+- **PA-03:** el umbral de continuidad está fijo en 0,72 (`runtime.ts`). Se calibró para el doble de palabras; con Pinecone una paráfrasis da alrededor de 0,60 y se marca.
+- **Diff de la primera consolidación:** muestra como `added` un lazo que la misma consolidación acaba de podar. Revisar junto con H-060.
+- **Latido:** un bucle de eventos bloqueado más de 5 s también contaría como suspensión y provocaría una consolidación de más. Es aceptable, pero queda anotado.
