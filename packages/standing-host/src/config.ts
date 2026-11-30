@@ -31,46 +31,46 @@ type StandingConfig =
 function rejectTokenAuth(value: unknown): void {
   if (Array.isArray(value)) value.forEach(rejectTokenAuth);
   if (!isRecord(value)) return;
-  if (isRecord(value.auth) && value.auth.kind === 'token') throw new Error('auth: token no está permitido');
+  if (isRecord(value.auth) && value.auth.kind === 'token') throw new Error('auth: token is forbidden');
   Object.values(value).forEach(rejectTokenAuth);
 }
 
 function requiredText(section: unknown, key: string, label: string): string {
   const value = isRecord(section) && Object.hasOwn(section, key) ? section[key] : undefined;
-  if (!nonempty(value)) throw new Error(`${label} es obligatorio`);
+  if (!nonempty(value)) throw new Error(`${label} is required`);
   return value;
 }
 
 export function parseStandingConfig(value: unknown, directory: string): StandingConfig {
-  if (!isRecord(value)) throw new Error('Configuración: se requiere un objeto');
+  if (!isRecord(value)) throw new Error('Configuration: expected an object');
   rejectTokenAuth(value);
   const { profile, role, agent, stateDir, listen, hostUrl, services, ports } = value;
-  if (profile !== 'offline' && profile !== 'live') throw new Error('profile debe ser offline o live');
+  if (profile !== 'offline' && profile !== 'live') throw new Error('profile must be offline or live');
   if (profile === 'offline') {
-    if (Object.keys(value).length !== 1) throw new Error('profile offline solo admite el campo profile');
+    if (Object.keys(value).length !== 1) throw new Error('The offline profile only accepts the profile field');
     return { profile };
   }
   const supported = ['profile', 'role', 'agent', 'stateDir', 'listen', 'hostUrl', 'services', 'ports',
     'connectors', 'pinecone', 'box', 'apify', 'ollama', 'jev'];
   for (const key of Object.keys(value)) {
-    if (!supported.includes(key)) throw new Error(`Campo de configuración no admitido: ${key}`);
+    if (!supported.includes(key)) throw new Error(`Unsupported configuration field: ${key}`);
   }
-  if (!isAgent(agent)) throw new Error('agent requiere ownerId y agentId');
+  if (!isAgent(agent)) throw new Error('agent requires ownerId and agentId');
   if (ports !== undefined) {
-    if (!isRecord(ports)) throw new Error('ports debe ser un objeto');
+    if (!isRecord(ports)) throw new Error('ports must be an object');
     for (const [name, mode] of Object.entries(ports)) {
       if (!['invite', 'continuity', 'judge', 'journal', 'worker', 'reasoner', 'payments', 'sleep'].includes(name) ||
           (mode !== 'double' && !(name !== 'payments' && mode === 'real' && role === 'host')) ||
           (name === 'invite' && role === 'host' && mode !== 'real')) {
-        throw new Error(`Modo no admitido en ports.${name}`);
+        throw new Error(`Unsupported mode in ports.${name}`);
       }
     }
   }
   if (role === 'wallet') {
-    if (!nonempty(hostUrl)) throw new Error('hostUrl es obligatorio para wallet');
+    if (!nonempty(hostUrl)) throw new Error('hostUrl is required for the wallet');
     return { profile, role, agent, hostUrl };
   }
-  if (role !== 'host') throw new Error('role debe ser host o wallet');
+  if (role !== 'host') throw new Error('role must be host or wallet');
   const modes = isRecord(ports) ? ports : {};
   const real: RealConnectors = {};
   const connection = <T extends string>(provider: T) => ({
@@ -78,28 +78,28 @@ export function parseStandingConfig(value: unknown, directory: string): Standing
   });
   if (modes.judge === 'real') {
     const provider = requiredText(value.jev, 'provider', 'jev.provider');
-    if (!['typesafe', 'openrouter', 'ollama'].includes(provider)) throw new Error('jev.provider no admitido');
+    if (!['typesafe', 'openrouter', 'ollama'].includes(provider)) throw new Error('Unsupported jev.provider');
     real.judge = { ...connection(provider), model: requiredText(value.jev, 'model', 'jev.model') };
   }
   if (modes.continuity === 'real') real.continuity = { ...connection('pinecone'), indexName: requiredText(value.pinecone, 'indexName', 'pinecone.indexName') };
   if (modes.journal === 'real') real.journal = { ...connection('box'), folderId: requiredText(value.box, 'folderId', 'box.folderId') };
   if (modes.reasoner === 'real') real.reasoner = { ...connection('ollama'), model: requiredText(value.ollama, 'model', 'ollama.model') };
-  if (!nonempty(stateDir)) throw new Error('stateDir es obligatorio para host');
+  if (!nonempty(stateDir)) throw new Error('stateDir is required for the host');
   if (!isRecord(listen) || typeof listen.port !== 'number' || !Number.isInteger(listen.port) || listen.port < 0 || listen.port > 65535) {
-    throw new Error('listen.port debe ser un puerto entre 0 y 65535');
+    throw new Error('listen.port must be a port from 0 to 65535');
   }
   if (!isRecord(services) || !Object.keys(services).length ||
       Object.values(services).some((mode) => mode !== 'read' && mode !== 'write')) {
-    throw new Error('services requiere un catálogo de servicios read o write');
+    throw new Error('services requires a catalog with read or write services');
   }
   if (modes.worker === 'real') {
     const actors = isRecord(value.apify) ? value.apify.actors : undefined;
     if (!isRecord(actors) || Object.keys(services).some((name) => !Object.hasOwn(actors, name) ||
-        actors[name] !== 'apify/website-content-crawler')) throw new Error('apify.actors requiere website-content-crawler para cada servicio');
+        actors[name] !== 'apify/website-content-crawler')) throw new Error('apify.actors requires website-content-crawler for each service');
     const startUrl = requiredText(value.apify, 'startUrl', 'apify.startUrl');
     let url: URL;
-    try { url = new URL(startUrl); } catch { throw new Error('apify.startUrl inválida'); }
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('apify.startUrl requiere HTTPS sin credenciales');
+    try { url = new URL(startUrl); } catch { throw new Error('Invalid apify.startUrl'); }
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('apify.startUrl requires HTTPS without credentials');
     real.worker = { ...connection('apify'), actors: actors as Record<string, string>, startUrl };
   }
   return {

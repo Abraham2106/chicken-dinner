@@ -3,8 +3,8 @@ import type { PineconeClient, RecordsClient } from '../../pinecone/src/index.ts'
 import type { Origin } from './invite.ts';
 export interface ContinuityResult { readonly similarity:number; readonly flagged:boolean; readonly comparedTo:readonly string[]; readonly origin:Origin }
 export interface ContinuityPort { remember(relation:string,requestText:string,id:string):Promise<void>; check(relation:string,requestText:string,threshold:number,knownIds?:readonly string[]):Promise<ContinuityResult> }
-export function embedText(text:string,dims=128):number[] { if(!Number.isInteger(dims)||dims<1) throw new RangeError('dims debe ser positivo'); const v=Array<number>(dims).fill(0); for(const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]){let h=2166136261;for(const c of word)h=Math.imul(h^c.charCodeAt(0),16777619);const i=(h>>>0)%dims;v[i]=(v[i]??0)+1;} const n=Math.hypot(...v);return n===0?v:v.map(x=>x/n); }
-export function cosine(a:readonly number[],b:readonly number[]):number { if(a.length!==b.length)throw new RangeError('dimensiones distintas');const den=Math.hypot(...a)*Math.hypot(...b);return den===0?0:a.reduce((s,x,i)=>s+x*(b[i]??0),0)/den; }
+export function embedText(text:string,dims=128):number[] { if(!Number.isInteger(dims)||dims<1) throw new RangeError('dims must be positive'); const v=Array<number>(dims).fill(0); for(const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]){let h=2166136261;for(const c of word)h=Math.imul(h^c.charCodeAt(0),16777619);const i=(h>>>0)%dims;v[i]=(v[i]??0)+1;} const n=Math.hypot(...v);return n===0?v:v.map(x=>x/n); }
+export function cosine(a:readonly number[],b:readonly number[]):number { if(a.length!==b.length)throw new RangeError('dimension mismatch');const den=Math.hypot(...a)*Math.hypot(...b);return den===0?0:a.reduce((s,x,i)=>s+x*(b[i]??0),0)/den; }
 export function createMemoryContinuityPort():ContinuityPort { const history=new Map<string,{id:string;text:string}[]>();return {async remember(r,t,id){const a=history.get(r)??[];a.push({id,text:t});history.set(r,a);},async check(r,t,threshold){const a=history.get(r)??[];if(!a.length)return {similarity:1,flagged:false,comparedTo:[],origin:'simulated'};const scored=a.map(x=>({id:x.id,score:cosine(embedText(t),embedText(x.text))}));const similarity=Math.max(...scored.map(x=>x.score));return {similarity,flagged:similarity<threshold,comparedTo:scored.map(x=>x.id),origin:'simulated'};}}; }
 export function createPineconeContinuityAdapter(client: PineconeClient, indexName?: string): ContinuityPort {
   const known = new Map<string, Set<string>>();
@@ -16,7 +16,7 @@ export function createPineconeContinuityAdapter(client: PineconeClient, indexNam
         file: 'standing-request', sha1: '0000000000000000000000000000000000000000',
         runId: id, model: 'standing-continuity', permission: 'relation-private',
       } }], { namespace: relation });
-      if (report.upsertedCount !== 1) throw new Error('Pinecone no confirmó el documento');
+      if (report.upsertedCount !== 1) throw new Error('Pinecone did not acknowledge the document');
       const ids = known.get(relation) ?? new Set<string>();
       ids.add(id);
       known.set(relation, ids);
@@ -45,7 +45,7 @@ export function createPineconeRecordsContinuityAdapter(client: RecordsClient): C
   return {
     async remember(relation, text, id) {
       const report = await client.upsert([{ id, text }], { namespace: relationNamespace(relation) });
-      if (report.upsertedCount !== 1) throw new Error('Pinecone no confirmó el record');
+      if (report.upsertedCount !== 1) throw new Error('Pinecone did not acknowledge the record');
       const ids = known.get(relation) ?? new Set<string>();
       ids.add(id);
       known.set(relation, ids);

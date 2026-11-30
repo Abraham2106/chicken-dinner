@@ -12,7 +12,7 @@ import { createPersistentHost } from '../src/runtime.ts';
 import { createFileStateStore } from '../src/state.ts';
 import { createHttpTransport, RequestError } from '../src/transport.ts';
 
-test('el host HTTP restaura el estado y deduplica peticiones concurrentes y tras reinicio', async (t) => {
+test('HTTP host restores state and deduplicates concurrent and retried requests across restarts', async (t) => {
   const stateDir = await mkdtemp(join(tmpdir(), 'standing-host-'));
   t.after(() => rm(stateDir, { recursive: true, force: true }));
   const agent = { ownerId: 'account-a', agentId: 'host' };
@@ -38,7 +38,7 @@ test('el host HTTP restaura el estado y deduplica peticiones concurrentes y tras
         let output = '';
         for await (const chunk of child.stdout) {
           output += chunk;
-          const port = /puerto (\d+)\r?\n/.exec(output)?.[1];
+          const port = /port (\d+)\r?\n/.exec(output)?.[1];
           if (port) return port;
         }
         throw new Error('El host cerró stdout antes de indicar su puerto');
@@ -62,8 +62,8 @@ test('el host HTTP restaura el estado y deduplica peticiones concurrentes y tras
     const [trace, duplicate] = await Promise.all([first.client.send(request), first.client.send(request)]);
     assert.deepEqual(duplicate, trace);
     assert.equal(trace.payment?.decision, 'approval');
-    assert.equal(trace.steps.find((step) => step.name === 'Llega')?.origin, 'real');
-    assert.equal(trace.steps.find((step) => step.name === 'Responde')?.origin, 'simulated');
+    assert.equal(trace.steps.find((step) => step.name === 'Arrives')?.origin, 'real');
+    assert.equal(trace.steps.find((step) => step.name === 'Responds')?.origin, 'simulated');
     assert.equal(trace.origin, 'simulated');
     const state = createFileStateStore(stateDir);
     assert.equal((await state.load()).host.events.length, 1);
@@ -100,7 +100,7 @@ test('el host HTTP restaura el estado y deduplica peticiones concurrentes y tras
   await assert.rejects(createPersistentHost(options), /standing-state\.json/);
 });
 
-test('el cliente reintenta un fallo de red con el mismo cuerpo y no reintenta 4xx', async () => {
+test('client retries network errors with the same body and stops on 4xx', async () => {
   const bodies: unknown[] = [];
   const client = createHttpTransport({
     hostUrl: 'https://standing.example',
@@ -118,7 +118,7 @@ test('el cliente reintenta un fallo de red con el mismo cuerpo y no reintenta 4x
   assert.ok(!String(bodies[0]).includes('token'));
 });
 
-test('la configuración offline se acepta, live exige campos por puerto y rechaza credenciales', () => {
+test('offline configuration is valid; live requires per-port fields and rejects credentials', () => {
   assert.deepEqual(parseStandingConfig({ profile: 'offline' }, '.'), { profile: 'offline' });
   const base = { profile: 'live', role: 'host', agent: { ownerId: 'a', agentId: 'host' } };
   assert.throws(() => parseStandingConfig({ ...base, ports: { judge: 'real' } }, '.'), /jev.provider/);

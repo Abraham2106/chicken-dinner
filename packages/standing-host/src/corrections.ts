@@ -9,23 +9,23 @@ export async function applyCorrections(input: { journal: JournalPort; store: Bon
     if (correction.type === 'revert') {
       const bond = input.store.list().find((candidate) => candidate.events.some((event) => event.id === correction.eventId));
       if (!bond) {
-        await input.journal.append({ at: new Date().toISOString(), text: `Se ignoró la corrección REVERTIR ${correction.eventId}: no existe ningún evento con ese ID; no se inventó dueño`, origin: 'real', cause: 'corrección humana ignorada: evento inexistente', bond: 'inexistente' });
+        await input.journal.append({ at: new Date().toISOString(), text: `Ignored correction REVERT ${correction.eventId}: no event has that ID; no owner was inferred`, origin: 'real', cause: 'human correction ignored: event not found', bond: 'unknown' });
         continue;
       }
       const eventIndex = bond.events.findIndex((event) => event.id === correction.eventId);
       const target = new BondStore(input.store.ruleParams);
       for (const event of bond.events.slice(0, eventIndex)) target.append(event);
       value = target.get(bond.from, bond.to)?.W ?? 0;
-      fromId = bond.from.agentId; toId = bond.to.agentId; signature = `revert:${correction.eventId}`; cause = `corrección humana revirtió ${correction.eventId}`;
+      fromId = bond.from.agentId; toId = bond.to.agentId; signature = `revert:${correction.eventId}`; cause = `human correction reverted ${correction.eventId}`;
     } else {
       fromId = correction.from; toId = correction.to; value = Number(correction.value);
-      if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError(`Corrección ${index} requiere un valor entre 0 y 1`);
-      signature = `correct:${fromId}->${toId}:${value}`; cause = `corrección humana del diario (${signature})`;
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError(`Correction ${index} requires a value from 0 to 1`);
+      signature = `correct:${fromId}->${toId}:${value}`; cause = `human correction from the journal (${signature})`;
     }
     const fromBond = input.store.get(fromId, toId);
     const toBond = input.store.get(fromId, toId);
     if (!fromBond && !toBond) {
-      await input.journal.append({ at: new Date().toISOString(), text: `Se ignoró la corrección ${fromId} → ${toId}: el lazo no existe; no se inventó dueño`, origin: 'real', cause: 'corrección humana ignorada: lazo inexistente', bond: `${fromId}->${toId}` });
+      await input.journal.append({ at: new Date().toISOString(), text: `Ignored correction ${fromId} → ${toId}: relationship not found; no owner was inferred`, origin: 'real', cause: 'human correction ignored: relationship not found', bond: `${fromId}->${toId}` });
       continue;
     }
     const from: AgentRef = fromBond?.from ?? { agentId: fromId, ownerId: fromId };
@@ -36,7 +36,7 @@ export async function applyCorrections(input: { journal: JournalPort; store: Bon
     const event: BondEvent = { id, at, from, to, fromOwner: from.ownerId, toOwner: to.ownerId, origin: 'real', cause, kind: 'human-correction', value };
     const before = fromBond?.W ?? 0;
     const after = input.store.append(event);
-    await input.journal.append({ at, text: `Corrección humana fijó el lazo ${fromId} → ${toId} en ${value.toFixed(3)} (antes ${before.toFixed(3)}); causa: ${cause}`, origin: 'real', cause, bond: after.key });
+    await input.journal.append({ at, text: `Human correction set the relationship ${fromId} → ${toId} to ${value.toFixed(3)} (previously ${before.toFixed(3)}); cause: ${cause}`, origin: 'real', cause, bond: after.key });
     applied.push(event);
   }
   return applied;

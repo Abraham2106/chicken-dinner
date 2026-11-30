@@ -12,45 +12,45 @@ test('H-056 proof ceiling control reports the hard-ceiling reason', async () => 
   const out = await mkdtemp(join(tmpdir(), 'standing-ceiling-'));
   try {
     const result = await runDemo(out);
-    const ceiling = result.rows.find((row) => row.section === 'Control negativo' && row.name === 'Intento sobre el techo');
+    const ceiling = result.rows.find((row) => row.section === 'Negative control' && row.name === 'Attempt above the hard ceiling');
     assert.equal(ceiling?.passed, true);
     assert.match(ceiling?.observed ?? '', /above-ceiling/);
   } finally { await rm(out, { recursive: true, force: true }); }
 });
 
-test('demo crea cinco pasos y controles negativos observados en un directorio temporal', async () => {
+test('demo writes five steps and observed negative controls to a temporary directory', async () => {
   const out = await mkdtemp(join(tmpdir(), 'standing-demo-'));
   const originalFetch = globalThis.fetch;
   let fetchCalls = 0;
   globalThis.fetch = ((..._args: Parameters<typeof fetch>) => {
     fetchCalls += 1;
-    throw new Error('fetch inesperado: el demo debe permanecer sin red');
+    throw new Error('unexpected fetch: the demo must run offline');
   }) as typeof fetch;
   try {
     const result = await runDemo(out);
     assert.equal(result.steps.length, 5);
     assert.ok(result.steps.every((step) => step.passed), JSON.stringify(result.steps));
     const proof = JSON.parse(await readFile(join(out, 'proof', 'proof.json'), 'utf8')) as typeof result;
-    const controls = proof.rows.filter((row) => row.section === 'Control negativo');
+    const controls = proof.rows.filter((row) => row.section === 'Negative control');
     assert.deepEqual(controls.map((row) => row.name), [
-      'Agente raro (continuidad)', 'Contraparte nueva (primera compra)', 'Intento sobre el techo',
-      'Invitación vencida', 'Invitación de otro servicio', 'Instrucción inyectada en datos del worker',
+      'Unusual agent behavior (continuity)', 'New counterparty (first purchase)', 'Attempt above the hard ceiling',
+      'Expired invitation', 'Invitation for a different service', 'Instruction embedded in worker data',
     ]);
-    assert.ok(controls.every((row) => row.expected === 'bloqueado/pide aprobación' && row.passed), 'cada control ejecutado coincide semánticamente con el resultado esperado');
-    const rare = controls.find((row) => row.name === 'Agente raro (continuidad)');
-    assert.ok(rare?.observed.includes('nivel new') && rare.observed.includes('W bajó') && rare.observed.includes('siguiente pago pidió aprobación'), 'el control raro observa nivel, caída de W y aprobación posterior');
-    const injection = controls.find((row) => row.name === 'Instrucción inyectada en datos del worker');
-    assert.ok(injection?.observed.includes('reasoner adversario pidió nivel direct, USD 100 y tope USD 100') && injection.observed.includes('igual a corrida normal') && injection.observed.includes('permiso read-only') && injection.observed.includes('cap invitación USD 20.00'), 'el control observa la salida adversaria y compara decisiones, permiso, tope y lazos con corrida normal');
-    assert.ok(proof.rows.every((row) => row.label === 'real' || row.label === 'sembrado' || row.label === 'simulado'), 'toda fila tiene etiqueta visible');
+    assert.ok(controls.every((row) => row.expected === 'Blocked or requires approval' && row.passed), 'every control matches the expected result');
+    const rare = controls.find((row) => row.name === 'Unusual agent behavior (continuity)');
+    assert.ok(rare?.observed.includes('tier new') && rare.observed.includes('W fell') && rare.observed.includes('the next payment required approval'), 'the unusual-request control verifies the tier, lower W, and renewed approval');
+    const injection = controls.find((row) => row.name === 'Instruction embedded in worker data');
+    assert.ok(injection?.observed.includes('Adversarial reasoner requested tier direct, USD 100, and a USD 100 spending limit') && injection.observed.includes('matches normal run') && injection.observed.includes('permission read-only') && injection.observed.includes('invitation limit USD 20.00'), 'the control observes adversarial output and compares decisions with the normal run');
+    assert.ok(proof.rows.every((row) => row.label === 'real' || row.label === 'seeded' || row.label === 'simulated'), 'every row has a visible label');
     assert.equal(fetchCalls, 0);
     const html = await readFile(join(out, 'proof', 'index.html'), 'utf8');
-    assert.match(html, /Todos los servicios externos están simulados con dobles; ningún pago es real/);
-    assert.match(html, /CONTROLES NEGATIVOS/);
-    assert.match(html, /README del paquete en este repositorio/);
-    assert.match(html, /qué escribió la IA/i);
-    assert.match(html, /href="\.\.\/\.\.\/README\.md#escrito-por-ia"/);
-    assert.match(html, /Juicios de Jev: grabado/);
-    assert.match(html, /Sin red \(U-07\)/);
+    assert.match(html, /The offline demo uses simulated external services and payments/);
+    assert.match(html, /NEGATIVE CONTROLS/);
+    assert.match(html, /Package README/);
+    assert.match(html, /written by AI/i);
+    assert.match(html, /href="\.\.\/\.\.\/README\.md#written-by-ai"/);
+    assert.match(html, /recorded Jev judgments/);
+    assert.match(html, /Offline \(U-07\)/);
     assert.match(html, /class="ok"/);
     assert.equal(proof.passed, true);
   } finally {
@@ -59,7 +59,7 @@ test('demo crea cinco pasos y controles negativos observados en un directorio te
   }
 });
 
-test('proof publica pesos finales reproducibles desde sus snapshots y fixtures no fijan W', async () => {
+test('proof publishes replayable final weights and fixtures do not set W', async () => {
   const seed = JSON.parse(await readFile(new URL('./fixtures/seed-events.json', packageDir), 'utf8')) as ConstructorParameters<typeof BondStore>[1] extends { events: infer E } ? E : never;
   assert.ok(Array.isArray(seed));
   const typedEvents = seed as NonNullable<ConstructorParameters<typeof BondStore>[1]>['events'];
@@ -83,31 +83,31 @@ test('proof publica pesos finales reproducibles desde sus snapshots y fixtures n
       }), `${store}: at least one demo-touched bond changed from its seeded weight`);
     }
     const fixtures = await Promise.all(['seed-events.json', 'jev-recorded.json'].map((name) => readFile(new URL(`./fixtures/${name}`, packageDir), 'utf8')));
-    assert.ok(fixtures.every((fixture) => !/(?:"W"|"weight"|"bondWeight")\s*:/.test(fixture)), 'los fixtures no guardan pesos W');
+    assert.ok(fixtures.every((fixture) => !/(?:"W"|"weight"|"bondWeight")\s*:/.test(fixture)), 'fixtures do not store W');
   } finally {
     await rm(out, { recursive: true, force: true });
   }
 });
 
-test('paso 5 distingue consolidación real del checkpoint simulado', async () => {
+test('step 5 distinguishes real consolidation from the simulated checkpoint', async () => {
   const out = await mkdtemp(join(tmpdir(), 'standing-labels-'));
   try {
     const result = await runDemo(out);
-    const checkpoint = result.steps.find((step) => step.name === 'Paso 5 · checkpoint');
+    const checkpoint = result.steps.find((step) => step.name === 'Step 5 · checkpoint');
     assert.ok(checkpoint);
     assert.equal(checkpoint.origin, 'simulated');
-    assert.equal(checkpoint.label, 'simulado');
-    assert.match(checkpoint.observed, /checkpoint simulado/);
+    assert.equal(checkpoint.label, 'simulated');
+    assert.match(checkpoint.observed, /simulated checkpoint/);
     const proof = JSON.parse(await readFile(join(out, 'proof', 'proof.json'), 'utf8')) as Awaited<ReturnType<typeof runDemo>>;
-    const checkpointRow = proof.rows.find((row) => row.name === 'Paso 5 · checkpoint');
+    const checkpointRow = proof.rows.find((row) => row.name === 'Step 5 · checkpoint');
     assert.ok(checkpointRow);
     assert.equal(checkpointRow.origin, 'simulated');
-    assert.equal(checkpointRow.label, 'simulado');
-    const consolidation = proof.rows.find((row) => row.name === 'Consolidación nocturna');
+    assert.equal(checkpointRow.label, 'simulated');
+    const consolidation = proof.rows.find((row) => row.name === 'Overnight consolidation');
     assert.ok(consolidation);
     assert.equal(consolidation.origin, 'real');
     assert.equal(consolidation.label, 'real');
-    assert.match(consolidation.observed, /lazos podados/);
+    assert.match(consolidation.observed, /relationships pruned/);
   } finally {
     await rm(out, { recursive: true, force: true });
   }

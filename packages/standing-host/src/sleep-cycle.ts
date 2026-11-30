@@ -71,10 +71,10 @@ export function createSleepCycle(options: {
       const last = (await config.sleep.list()).at(-1) ?? null;
       const night = await runNight(config);
       const { diff } = await wake({ store: config.store, sleep: config.sleep, previous: last });
-      const text = `Consolidación al despertar, checkpoint ${night.checkpoint.id}: ${JSON.stringify(diff)}`;
+      const text = `Wake consolidation, checkpoint ${night.checkpoint.id}: ${JSON.stringify(diff)}`;
       await config.journal.append({
         at: config.now().toISOString(), text, origin: 'real',
-        cause: last ? `diff contra el checkpoint ${last.id}` : 'primer checkpoint de Standing', bond: 'red',
+        cause: last ? `diff against checkpoint ${last.id}` : 'first Standing checkpoint', bond: 'red',
       });
       return text;
     },

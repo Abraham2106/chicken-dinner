@@ -8,9 +8,9 @@ function paymentContext(description: string): string {
   const context = `Compra solicitada: ${description}. El anfitrión registró esta petición para revisión y aprobación humana en Link.`;
   return context.length >= 100 ? context : `${context} ${'El pago requiere aprobación humana. '.repeat(4)}`.slice(0, 140);
 }
-export function createMemoryPaymentsPort(decide: (input: ApprovalInput) => PaymentResult['status'] = () => 'pending'): PaymentsPort {
+export function createMemoryPaymentsPort(decide: (input: ApprovalInput) => PaymentResult['status'] = () => 'pending', prefix = ''): PaymentsPort {
   let id=0; const ledger: AutoPayment[]=[];
-  return { async requestApproval(input) { return {status:decide(input),ref:`approval-${++id}`,origin:'simulated'}; }, async recordAutoPayment(input) { const entry={...input,ref:`auto-${++id}`,origin:'simulated' as const}; ledger.push(entry); return entry; } };
+  return { async requestApproval(input) { return {status:decide(input),ref:`${prefix}approval-${++id}`,origin:'simulated'}; }, async recordAutoPayment(input) { const entry={...input,ref:`${prefix}auto-${++id}`,origin:'simulated' as const}; ledger.push(entry); return entry; } };
 }
 export function createLinkPaymentsAdapter(client: LinkPayments, test = true): PaymentsPort {
   let id=0;

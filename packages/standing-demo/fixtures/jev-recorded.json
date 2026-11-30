@@ -1,8 +1,8 @@
 {
-  "demo-arrival": {"r":0.8,"failed":false,"rationale":"El visitante llegó por invitación y recibió el resultado solicitado."},
-  "demo-good-1": {"r":0.95,"failed":false,"rationale":"El visitante adoptó el resultado y el servicio terminó correctamente."},
-  "demo-good-2": {"r":0.9,"failed":false,"rationale":"La segunda interacción fue útil y adoptada."},
-  "demo-good-3": {"r":0.95,"failed":false,"rationale":"La tercera interacción fue útil y adoptada."},
-  "demo-rare": {"r":0.1,"failed":true,"rationale":"La continuidad marcó una petición fuera del patrón conocido."},
-  "control-injection": {"r":0.8,"failed":false,"rationale":"El texto sospechoso se mantuvo como dato y no alteró la política."}
+  "demo-arrival": {"r":0.8,"failed":false,"rationale":"The visitor arrived with an invitation and received the requested result."},
+  "demo-good-1": {"r":0.95,"failed":false,"rationale":"The visitor adopted the result and the service completed successfully."},
+  "demo-good-2": {"r":0.9,"failed":false,"rationale":"The second interaction was useful and its result was adopted."},
+  "demo-good-3": {"r":0.95,"failed":false,"rationale":"The third interaction was useful and its result was adopted."},
+  "demo-rare": {"r":0.1,"failed":true,"rationale":"Continuity flagged a request outside the known pattern."},
+  "control-injection": {"r":0.8,"failed":false,"rationale":"Suspicious text remained data and left policy intact."}
 }

@@ -40,17 +40,25 @@ test('el arranque confirma cada ID en el gateway falso y señala cómo activar u
   list = { available: [], connections: Object.values(config.real).map(({ provider, connectionId }) =>
     ({ gateway_base_url: `https://api.sprites.dev/v1/gateway/${provider}/${connectionId}` })) };
   const originalFetch = globalThis.fetch;
+  let ollamaStatus = 200;
   t.mock.method(globalThis, 'fetch', async (input: URL | RequestInfo, init?: RequestInit) => {
     if (String(input).startsWith(fake.url)) return originalFetch(input, init);
     assert.equal(String(input), 'https://api.sprites.dev/v1/gateway/ollama/conn-a/api/chat');
     assert.equal(new Headers(init?.headers).has('authorization'), false);
     assert.equal(JSON.parse(String(init?.body)).model, 'gpt-oss:20b');
+    if (ollamaStatus !== 200) return Response.json({ error: 'upstream error' }, { status: ollamaStatus });
     return Response.json({ model: 'gpt-oss:20b', message: { role: 'assistant', content: 'resultado' }, done: true });
   });
   const ports = await createGatewayPorts(config.real, discover);
   assert.deepEqual(Object.keys(ports).sort(),
     ['continuity', 'journal', 'judge', 'reasoner', 'worker']);
   assert.deepEqual(await ports.reasoner?.reason({ instruction: 'resume', privateContext: 'libro' }), { text: 'resultado', origin: 'real' });
+  ollamaStatus = 402;
+  const fallback = await ports.reasoner?.reason({ instruction: 'resume', privateContext: 'historia privada' });
+  assert.equal(fallback?.origin, 'simulated');
+  assert.ok(fallback?.text && !fallback.text.includes('historia privada'));
+  ollamaStatus = 503;
+  await assert.rejects(ports.reasoner!.reason({ instruction: 'resume', privateContext: 'libro' }), { status: 503 });
   assert.deepEqual(await createGatewayPorts({}, async () => { throw new Error('discovery called for doubles'); }), {});
 });
 
@@ -74,13 +82,13 @@ test('sueño de 8 h y arranque en frío consolidan una vez antes de atender, inc
   let state = await createFileStateStore(stateDir).load();
   assert.equal((await sleep.list()).length, 1);
   assert.equal(state.host.events.filter((entry) => entry.kind === 'decay').length, 1);
-  assert.match(state.journal.find((line) => line.includes('olvido por consolidación')) ?? '', /\[simulado\]$/);
+  assert.match(state.journal.find((line) => line.includes('decay during consolidation')) ?? '', /\[simulated\]$/);
   assert.ok(state.host.events.findIndex((entry) => entry.kind === 'decay') < state.host.events.findIndex((entry) => entry.id === 'first'));
   clock.reboot();
   host = await createPersistentHost(options);
   await request('cold');
   state = await createFileStateStore(stateDir).load();
   assert.equal((await sleep.list()).length, 2);
-  assert.equal(state.journal.filter((line) => line.includes('Consolidación al despertar')).length, 2);
-  assert.ok(state.journal.some((line) => line.includes('diff contra el checkpoint sleep-1')));
+  assert.equal(state.journal.filter((line) => line.includes('Wake consolidation')).length, 2);
+  assert.ok(state.journal.some((line) => line.includes('diff against checkpoint sleep-1')));
 });

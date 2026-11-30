@@ -1,7 +1,7 @@
 import { createApifyClient } from '../../apify/src/index.ts';
 import { createBoxClient } from '../../box/src/index.ts';
 import { createJevClient } from '../../jev/src/index.ts';
-import { createClient as createOllamaClient } from '../../ollama-cloud/src/index.ts';
+import { createClient as createOllamaClient, isOllamaError } from '../../ollama-cloud/src/index.ts';
 import { createRecordsClient } from '../../pinecone/src/index.ts';
 import { listConnectors } from '../../sprites-gateway/src/index.ts';
 import {
@@ -19,18 +19,30 @@ export async function createGatewayPorts(real: RealConnectors, discover = listCo
     if (list.connected.some((item) => item.provider === provider && item.connectionId === connectionId)) continue;
     const action = list.needsScopes.find((item) => item.provider === provider)?.requestScopesUrl ??
       list.available.find((item) => item.provider === provider)?.setupUrl;
-    throw new Error(`ports.${port}: conector ${provider} no disponible${action ? `. ${safeActionUrl(action)}` : ''}`);
+    throw new Error(`ports.${port}: ${provider} connector unavailable${action ? `. ${safeActionUrl(action)}` : ''}`);
   }
   const auth = ({ connectionId }: { connectionId: string }) => ({ kind: 'gateway' as const, connectionId });
   const { continuity, judge, journal, worker, reasoner } = real;
   const ports: Partial<Omit<HostPorts, 'invite'>> = {};
-  // El conector del gateway solo acepta la API de records (2025-04).
+  // The gateway connector only supports the Records API (2025-04).
   if (continuity) ports.continuity = createPineconeRecordsContinuityAdapter(
     createRecordsClient({ auth: auth(continuity), indexName: continuity.indexName }));
   if (judge) ports.judge = createJevJudgeAdapter(
     createJevClient({ auth: auth(judge), provider: judge.provider, model: judge.model }), judge.model);
   if (journal) ports.journal = createBoxJournalAdapter(createBoxClient({ auth: auth(journal) }), journal.folderId);
-  if (reasoner) ports.reasoner = createOllamaReasonerAdapter(createOllamaClient({ auth: auth(reasoner) }), reasoner.model);
+  if (reasoner) {
+    const ollama = createOllamaReasonerAdapter(createOllamaClient({ auth: auth(reasoner) }), reasoner.model);
+    ports.reasoner = {
+      async reason(input) {
+        try {
+          return await ollama.reason(input);
+        } catch (error) {
+          if (!isOllamaError(error) || error.status !== 402) throw error;
+          return { text: 'Service results are ready for review. Standing keeps tool access and spending decisions in its policy.', origin: 'simulated' };
+        }
+      },
+    };
+  }
   if (worker) {
     const adapter = createApifyWorkerAdapter(createApifyClient({ auth: auth(worker) }), worker.actors);
     ports.worker = { run: (input) => adapter.run({
@@ -48,5 +60,5 @@ function safeActionUrl(value: string): string {
   } catch {
     // The provider may omit a usable browser URL.
   }
-  return 'Revisa la configuración del conector en Fly';
+  return 'Check the connector configuration in Fly';
 }

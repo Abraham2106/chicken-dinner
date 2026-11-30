@@ -25,7 +25,7 @@ export async function createPersistentHost(options: {
     new BondStore(params, state.host);
     new BondStore(params, state.walletBonds);
   } catch (error) {
-    throw new Error('standing-state.json: lazos inválidos', { cause: error });
+    throw new Error('standing-state.json: invalid relationship data', { cause: error });
   }
   const invite = await createFileInvitePort(options);
   const live = options.ports ?? {};
@@ -36,7 +36,7 @@ export async function createPersistentHost(options: {
     await disk.save(state);
   }
   const worker = createMemoryWorkerPort(Object.fromEntries(Object.keys(options.services).map((service) =>
-    [service, [`Resultado simulado de ${service}`]])));
+    [service, [`Simulated result for ${service}`]])));
   let tail: Promise<unknown> = Promise.resolve();
   const rates = new Map<string, { until: number; count: number }>();
 
@@ -131,8 +131,8 @@ export async function createPersistentHost(options: {
               draft.continuity.push({ relation, text, id, origin: live.continuity ? 'real' : 'simulated' });
             },
           },
-          judge: live.judge ?? { async judge() { return { r: 0.8, failed: false, rationale: 'Juicio del doble local', origin: 'simulated' }; } },
-          reasoner: live.reasoner ?? { async reason() { return { text: 'Resumen del doble local', origin: 'simulated' }; } },
+          judge: live.judge ?? { async judge() { return { r: 0.8, failed: false, rationale: 'Judgment from the local double', origin: 'simulated' }; } },
+          reasoner: live.reasoner ?? { async reason() { return { text: 'Summary from the local double', origin: 'simulated' }; } },
         },
       },
       wallet: {

@@ -21,11 +21,11 @@ export function createWallet(config: WalletConfig) {
       const forcedByContinuity = approvalRequired.has(key);
       const decision = decidePayment({ amount: input.amountUsd, W: state?.W ?? 0, isFirstPurchase, cap: params.cap });
       const overInvitationCap = input.invitationCapUsd !== undefined && input.amountUsd > input.invitationCapUsd;
-      if (overInvitationCap) return { decision: 'rejected' as const, reason: `supera el tope de invitación USD ${input.invitationCapUsd}`, ref: `rejected:${input.interactionId}`, origin: 'simulated' as const };
+      if (overInvitationCap) return { decision: 'rejected' as const, reason: `exceeds the invitation limit USD ${input.invitationCapUsd}`, ref: `rejected:${input.interactionId}`, origin: 'simulated' as const };
       if (decision.decision === 'auto' && !forcedByContinuity) {
-        const automatic = await payments.recordAutoPayment({ counterparty: `${input.counterparty.ownerId}/${input.counterparty.agentId}`, amountUsd: input.amountUsd, reason: `dentro del tope aprendido y de invitación; interactionId=${input.interactionId}` });
+        const automatic = await payments.recordAutoPayment({ counterparty: `${input.counterparty.ownerId}/${input.counterparty.agentId}`, amountUsd: input.amountUsd, reason: `within the learned and invitation limits; interactionId=${input.interactionId}` });
         const at = (config.clock?.() ?? new Date()).toISOString();
-        await journal.append({ at, text: `Pago automático registrado: USD ${input.amountUsd.toFixed(2)} con ${input.counterparty.ownerId}/${input.counterparty.agentId}, referencia ${automatic.ref}; etiqueta [simulado]`, origin: 'simulated', cause: `pago automático interactionId=${input.interactionId}`, bond: store.get(payerAgent, input.counterparty)?.key ?? `${relationKey(payerAgent)}->${key}` });
+        await journal.append({ at, text: `Automatic payment recorded: USD ${input.amountUsd.toFixed(2)} with ${input.counterparty.ownerId}/${input.counterparty.agentId}, reference ${automatic.ref} [simulated]`, origin: 'simulated', cause: `automatic payment interactionId=${input.interactionId}`, bond: store.get(payerAgent, input.counterparty)?.key ?? `${relationKey(payerAgent)}->${key}` });
         return { decision: 'recorded' as const, ...automatic };
       }
       const reason = forcedByContinuity && decision.decision === 'auto' ? 'continuity-flag requires human approval' : decision.reason;

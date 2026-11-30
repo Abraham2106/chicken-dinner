@@ -53,12 +53,12 @@ export function createFileStateStore(stateDir: string) {
               !Number.isFinite(value.lastClock.wallMs) || typeof value.lastClock.bootId !== 'string' ||
               typeof value.lastClock.monotonicNs !== 'string' || !/^\d+$/.test(value.lastClock.monotonicNs) ||
               typeof value.lastClock.pid1StartTicks !== 'string' || !/^\d+$/.test(value.lastClock.pid1StartTicks)))) {
-          throw new Error('formato inválido');
+          throw new Error('invalid format');
         }
         return value as unknown as StandingState;
       } catch (error) {
         if (hasFileError(error, 'ENOENT')) return emptyStandingState();
-        throw new Error(`${path}: no se pudo cargar el estado`, { cause: error });
+        throw new Error(`${path}: could not load state`, { cause: error });
       }
     },
     async save(state: StandingState): Promise<void> {

@@ -6,8 +6,8 @@ import { labelHttpResponse } from '../src/transport.ts';
 test('HTTP etiqueta el socket y conserva el origen más débil sin mutar la respuesta guardada', () => {
   const trace: HostTrace = {
     interactionId: 'id', status: 'completed', origin: 'simulated',
-    steps: [{ name: 'Piensa', origin: 'seeded', result: 'ok', cause: 'fixture' },
-      { name: 'Responde', origin: 'simulated', result: 'ok', cause: 'directo' }],
+    steps: [{ name: 'Reasons', origin: 'seeded', result: 'ok', cause: 'fixture' },
+      { name: 'Responds', origin: 'simulated', result: 'ok', cause: 'directo' }],
   };
   for (const address of ['127.0.0.2', '::1', '::ffff:127.0.0.1', undefined]) {
     assert.equal(labelHttpResponse(trace, address).origin, 'simulated');

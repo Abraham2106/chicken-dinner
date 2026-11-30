@@ -15,8 +15,8 @@ function isLoopback(address: string): boolean {
 
 export function labelHttpResponse(trace: HostTrace, address: string | undefined): HostTrace {
   const origin = address && !isLoopback(address) ? 'real' : 'simulated';
-  return summarizeOrigin({ ...trace, steps: trace.steps.map((step) => step.name === 'Responde'
-    ? { ...step, origin, cause: origin === 'real' ? 'conexión HTTP desde la red' : 'conexión HTTP local' }
+  return summarizeOrigin({ ...trace, steps: trace.steps.map((step) => (step.name === 'Responds' || step.name === 'Responde')
+    ? { ...step, origin, cause: origin === 'real' ? 'HTTP network connection' : 'local HTTP connection' }
     : step) });
 }
 
@@ -89,7 +89,7 @@ export async function createHttpServer(host: Host, options: { port?: number; add
     });
   });
   const address = server.address();
-  if (!address || typeof address === 'string') throw new Error('No se pudo obtener el puerto HTTP');
+  if (!address || typeof address === 'string') throw new Error('Could not determine the HTTP port');
   return { port: address.port, close: () => new Promise<void>((resolve, reject) =>
     server.close((error) => error ? reject(error) : resolve())) };
 }
@@ -102,11 +102,11 @@ export function createHttpTransport({ hostUrl, timeoutMs = 15_000, fetcher = fet
   const url = new URL(hostUrl);
   const loopback = isLoopback(url.hostname);
   if (url.username || url.password || (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:'))) {
-    throw new Error('hostUrl requiere HTTPS o HTTP en loopback, sin credenciales');
+    throw new Error('hostUrl requires HTTPS or loopback HTTP, without credentials');
   }
   return {
     async send({ token, ...request }: HostRequest): Promise<HostTrace> {
-      if (!token) throw new Error('Se requiere una invitación');
+      if (!token) throw new Error('An invitation is required');
       const body = JSON.stringify(request);
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
@@ -125,14 +125,14 @@ export function createHttpTransport({ hostUrl, timeoutMs = 15_000, fetcher = fet
           if (!retryable || attempt === 1) throw error;
         }
       }
-      throw new Error('Se agotaron los intentos HTTP');
+      throw new Error('HTTP attempts exhausted');
     },
   };
 }
 export function createSimulatedTransport(input: { host: Host; hostAgent: AgentRef }) {
   return {
     async send(request: HostRequest): Promise<HostTrace> {
-      if (request.visitor.ownerId === input.hostAgent.ownerId) throw new Error('El transporte simulado requiere dueños distintos');
+      if (request.visitor.ownerId === input.hostAgent.ownerId) throw new Error('Simulated transport requires different owners');
       const trace = await input.host.handleRequest(request);
       trace.origin = 'simulated';
       trace.steps = trace.steps.map((step) => ({ ...step, origin: 'simulated' }));
@@ -160,6 +160,6 @@ export async function createLocalHttpServer(host: Host, options: { port?: number
   server.keepAliveTimeout = 0;
   await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(options.port ?? 0, '127.0.0.1', () => { server.removeListener('error', reject); resolve(); }); });
   const address = server.address();
-  if (!address || typeof address === 'string') { await new Promise<void>((resolve) => server.close(() => resolve())); throw new Error('No se pudo obtener el puerto local'); }
+  if (!address || typeof address === 'string') { await new Promise<void>((resolve) => server.close(() => resolve())); throw new Error('Could not determine the local port'); }
   return { server, port: address.port, close: () => new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())) };
 }

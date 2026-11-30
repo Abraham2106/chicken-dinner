@@ -44,7 +44,7 @@ export async function createFileInvitePort({ stateDir }: { stateDir: string }): 
     });
     return readFile(keyPath);
   });
-  if (secret.length !== 32) throw new Error('invite.key: longitud inválida');
+  if (secret.length !== 32) throw new Error('invite.key: invalid length');
   const sign = (payload: string) => createHmac('sha256', secret).update(payload).digest('base64url');
   const pathFor = (token: string) => join(directory, createHash('sha256').update(token).digest('hex') + '.json');
   async function lookup(token: string): Promise<Invite | 'unknown' | 'tampered' | 'revoked'> {
@@ -56,7 +56,7 @@ export async function createFileInvitePort({ stateDir }: { stateDir: string }): 
     try {
       const raw = await readFile(pathFor(token), 'utf8');
       if (raw === 'revoked') return 'revoked';
-      if (raw !== payload) throw new Error('Registro de invitación inválido');
+      if (raw !== payload) throw new Error('Invalid invitation record');
       return (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { invite: Invite }).invite;
     } catch (error) {
       if (hasFileError(error, 'ENOENT')) return 'unknown';
@@ -67,7 +67,7 @@ export async function createFileInvitePort({ stateDir }: { stateDir: string }): 
     async issue(input) {
       if (!input.ownerId.trim() || !input.agentId.trim() || !input.services.length || input.services.some((service) => !service.trim()) ||
           !Number.isFinite(input.capUsd) || input.capUsd < 0 || !Number.isFinite(Date.parse(input.expiresAt))) {
-        throw new Error('Datos de invitación inválidos');
+        throw new Error('Invalid invitation data');
       }
       const invite: Invite = { ...input, services: [...input.services], origin: 'real' };
       const payload = Buffer.from(JSON.stringify({ invite, nonce: randomBytes(16).toString('hex') })).toString('base64url');
